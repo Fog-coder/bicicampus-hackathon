@@ -27,7 +27,7 @@ Contexto de dominio (roles, usuarios semilla, glosario y requisitos no funcional
 
 1. Requisitos: épica → historias (issues) con criterios Gherkin.
 2. Planificación: prioridad, estimación y dependencias con labels (`prioridad:*`, `estimacion:S|M|L`, `estado:*`).
-3. Implementación: un change OpenSpec por historia o grupo (/openspec-propose` → `/openspec-apply-change` → `/openspec-archive-change`).
+3. Implementación: un change OpenSpec por historia o grupo (`/openspec-propose` → `/openspec-apply-change` → `/openspec-archive-change`).
 4. Calidad: tests que trazan a cada criterio y revisión de seguridad. **Quien escribe el código no lo valida.**
 5. Entrega: docs, notas de versión y `docs/evidencias/`.
 
