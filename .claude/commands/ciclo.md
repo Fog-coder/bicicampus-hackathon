@@ -54,22 +54,32 @@ Trabaja desde `docs/epicas/$ARGUMENTS.md`. Si no existe, descárgalo con WebFetc
    No sigas hasta que una persona escriba "APROBADO".
    Si no lo aprueba, vuelve a (1) con sus comentarios.
 
-3. Crea la rama de la historia desde `main`: `git checkout -b us-<n>-<slug>`
-   *(modo CR: `$ARGUMENTS-us-<n>-<slug>`, en minúsculas)*.
+3. Crea la rama de la historia desde `main` (si ya existe porque vienes de una vuelta atrás, cámbiate a ella):
+   `git checkout -b us-<n>-<slug>` *(modo CR: `$ARGUMENTS-us-<n>-<slug>`, en minúsculas)*.
 
 4. Usa el subagente `test-creator` (Sonnet) con la ruta de la spec aprobada.
    Escribe los ficheros de test (un test por criterio, `[US-<n>] CA<m>` en el nombre) y devuelve sus rutas.
    *(modo CR)* Ajusta los tests de los criterios que cambian y añade los nuevos; no borres tests de
    criterios que siguen vigentes.
 
-5. Usa el subagente `code-writer` (Haiku) con las rutas de la spec y de los tests.
-   Escribe el código hasta que esos tests pasen y devuelve las rutas de los ficheros que tocó.
+5. Usa el subagente `code-reviewer` (Sonnet) solo con las rutas de la spec y de los tests: todavía no hay código.
+   Empareja cada criterio de la spec con su test por el id `CA<m>` y comprueba que los tests fallan antes de
+   que exista el código (un test que pasa sin código no prueba nada). Su veredicto es uno de estos tres:
+   - **Tests OK** → sigue con (6).
+   - **Los tests no reflejan la spec** (falta un criterio, un test espera otro valor, código de error o estado
+     que la spec, o pasa sin código) → vuelve a (4) pasando los hallazgos, cada uno con su `CA<m>`.
+   - **Spec incorrecta o ambigua** → vuelve a (1) pasando los hallazgos.
 
-6. Usa el subagente `code-reviewer` (Sonnet, skill `open-pr`) con las rutas de la spec, los tests y el código.
+6. Usa el subagente `code-writer` (Haiku) con las rutas de la spec y de los tests.
+   Escribe el código hasta que esos tests pasen, sin modificarlos, y devuelve las rutas de los ficheros que tocó.
+
+7. Usa el subagente `code-reviewer` (Sonnet, skill `open-pr`) con las rutas de la spec, los tests y el código.
+   Los tests ya están validados contra la spec en (5), así que aquí se revisa el código.
    Su veredicto es uno de estos tres:
    - **APPROVED** → abre la PR a `main` con `Closes #<issue>` y devuelve su URL.
-   - **Reject code** → vuelve a (5) pasando los hallazgos.
-   - **El código no cumple la spec** (el fallo está en la spec) → vuelve a (1) pasando los hallazgos.
+   - **Reject code** → vuelve a (6) pasando los hallazgos.
+   - **Spec incorrecta o ambigua** (al implementar aparece un caso que la spec no resuelve) → vuelve a (1)
+     pasando los hallazgos.
 
 ## 3. Final
 

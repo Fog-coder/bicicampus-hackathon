@@ -32,14 +32,17 @@ flowchart LR
     subgraph IMPL["Implementación y calidad"]
         H2 -- APPROVED --> TC["test-creator<br/>Sonnet"]
         TC --> TF[/"test file"/]
-        TF --> CW["code-writer<br/>Haiku"]
+        TF --> TR["code-reviewer (tests)<br/>Sonnet"]
+        TR -- "tests do not match the spec" --> TC
+        TR -- TESTS OK --> CW["code-writer<br/>Haiku"]
         CW --> CF[/"code files"/]
-        CF --> CR["code-reviewer<br/>Sonnet"]
+        CF --> CR["code-reviewer (code)<br/>Sonnet"]
         g5[["open-pr.skill"]] -.-> CR
         CR -- Reject code --> CW
     end
 
-    CR -- "code does not fulfill the spec" --> SPC
+    TR -- "wrong or ambiguous spec" --> SPC
+    CR -- "wrong or ambiguous spec" --> SPC
     CR -- APPROVED --> PR[("Open PR")]
     PR --> H3(["👤 Merge PR"])
 ```
@@ -52,9 +55,12 @@ flowchart LR
 | spec-creator | Spec | Sonnet | issue de la historia | `docs/specs/<épica>-<id-historia>.md` | `create-spec.skill`, `modify-spec.skill` | **DEV aprueba la spec**; si no, vuelve a spec-creator |
 | test-creator | Calidad | Sonnet | `Spec.md` aprobada | fichero de tests (un test por criterio) | — | — |
 | code-writer | Implementación | Haiku | fichero de tests (y la spec) | ficheros de código | — | — |
-| code-reviewer | Calidad | Sonnet | spec, tests y código | APPROVED → abre la PR · Reject code → code-writer · la spec no se cumple → spec-creator | `open-pr.skill` | — (revisor independiente); la PR la fusiona una persona |
+| code-reviewer (tests) | Calidad | Sonnet | spec y tests, antes de que exista código | tests OK → code-writer · los tests no reflejan la spec → test-creator · spec incorrecta o ambigua → spec-creator | — | — (revisor independiente) |
+| code-reviewer (código) | Calidad | Sonnet | spec, tests ya validados y código | APPROVED → abre la PR · Reject code → code-writer · spec incorrecta o ambigua → spec-creator | `open-pr.skill` | — (revisor independiente); la PR la fusiona una persona |
 
-Cada bucle de corrección (historias, spec y revisión de código) tiene un máximo de **2 vueltas**. Si se supera, el ciclo se para y pide ayuda a una persona.
+code-reviewer es un solo agente que interviene dos veces con entradas distintas. Siempre devuelve el trabajo al **primer eslabón roto** de la cadena spec → tests → código.
+
+Cada bucle de corrección (historias, spec, revisión de tests y revisión de código) tiene un máximo de **2 vueltas**. Si se supera, el ciclo se para y pide ayuda a una persona.
 
 ## Cambios de requisitos (modo CR)
 
@@ -75,8 +81,8 @@ Un CR entra por el mismo `/ciclo` (`/ciclo CR1`), con los mismos agentes y las m
 
 - **Una responsabilidad por agente y contratos por fichero.** Cada agente recibe rutas (`EX.md`, `Story.md`, `Spec.md`, tests y código) y deja otro fichero. Así se ve la trazabilidad épica → historia → spec → test → código → PR.
 - **Puertas humanas donde un error sale más caro:** en las historias (qué se construye), en la spec (la fuente de verdad) y en el merge (lo que entra en `main`).
-- **Tests antes que código.** test-creator escribe los tests desde la spec y code-writer implementa contra ellos, de modo que el código no puede redefinir lo que se espera.
-- **Revisor independiente.** code-reviewer no escribe código y puede devolver el trabajo al código o a la spec, según dónde esté el fallo.
+- **Tests antes que código, y revisados antes de escribirlo.** test-creator escribe los tests desde la spec y code-reviewer los compara con ella, criterio a criterio, antes de que exista código. Cuesta arrancar el revisor una vez más por historia, pero cuando un test está mal se corrige sin tirar una vuelta de code-writer ni una revisión de código. Sobre todo, evita el caso más peligroso: tests y código mal de la misma forma, con todo en verde.
+- **Revisor independiente.** code-reviewer no escribe código y devuelve el trabajo al primer eslabón roto: a la spec, a los tests o al código.
 - **Los cambios de requisitos no necesitan otro sistema.** Un CR recorre el mismo ciclo con las mismas puertas; solo cambia qué hace cada agente (modificar en lugar de crear). Así el sistema absorbe CR1 y CR2 sin rediseñarse, y cada CR queda trazado y con su coste.
 - **Modelo según la tarea:**
   - Sonnet donde hay que razonar: historias, spec, tests y revisión.
