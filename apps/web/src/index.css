@@ -1,0 +1,56 @@
+/* Estilos base de BiciCampus. Las pantallas usan SOLO estas clases (skill implement-web, sección Estilo). */
+:root {
+  --texto: #1f2933;
+  --suave: #52606d;
+  --fondo: #f5f7fa;
+  --panel: #ffffff;
+  --borde: #d9e2ec;
+  --primario: #1d4ed8;
+  --ok: #1e7b45;
+  --aviso: #9a5b00;
+  --error: #b42318;
+  --espacio: 0.75rem;
+  font-family: system-ui, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+}
+
+body { margin: 0; }
+main { max-width: 64rem; margin: 0 auto; padding: var(--espacio); display: grid; gap: var(--espacio); }
+h1, h2 { margin: 0; }
+h1 { font-size: 1.5rem; }
+h2 { font-size: 1.15rem; }
+
+/* Bloque con borde: una sección de la pantalla (lista, ficha, formulario). */
+.panel { background: var(--panel); border: 1px solid var(--borde); border-radius: 8px; padding: var(--espacio); display: grid; gap: var(--espacio); }
+
+/* Fila de controles (filtros, formularios); salta de línea en móvil. */
+.filtros { display: flex; flex-wrap: wrap; gap: var(--espacio); align-items: end; }
+.filtros label { display: grid; gap: 0.25rem; color: var(--suave); font-size: 0.9rem; }
+.filtros label:has(input[type='checkbox']) { display: flex; align-items: center; }
+input, select, button { font: inherit; padding: 0.4rem 0.6rem; border: 1px solid var(--borde); border-radius: 6px; }
+
+/* Lista de elementos: cada .fila reparte sus datos en columnas y se apila en móvil. */
+.lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.fila { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.5rem; border-bottom: 1px solid var(--borde); }
+.fila > :first-child { font-weight: 600; min-width: 10rem; }
+.fila > .boton { margin-left: auto; }
+.cifra { color: var(--suave); white-space: nowrap; }
+
+/* Marca corta: estado, semáforo, "batería baja", bono... */
+.etiqueta { display: inline-block; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: var(--borde); }
+.etiqueta.ok { background: #dcf3e5; color: var(--ok); }
+.etiqueta.aviso { background: #fdf0d5; color: var(--aviso); }
+.etiqueta.error { background: #fde4e1; color: var(--error); }
+
+.boton { background: var(--panel); color: var(--primario); border-color: var(--primario); cursor: pointer; }
+.boton-primario { background: var(--primario); color: #fff; border-color: var(--primario); cursor: pointer; }
+.boton:focus-visible, .boton-primario:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--primario); outline-offset: 2px; }
+
+/* Errores de negocio (409/422) y de carga: siempre con role="alert". */
+.alerta { margin: 0; padding: var(--espacio); border-radius: 6px; background: #fde4e1; color: var(--error); font-weight: 600; }
+
+/* Punto de color del semáforo de estación (US-5): el texto de al lado da la misma información. */
+[data-semaforo='NORMAL'] { color: var(--ok); }
+[data-semaforo='LLENA'] { color: var(--error); }
+[data-semaforo='VACIA'] { color: var(--suave); }

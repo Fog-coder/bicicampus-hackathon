@@ -25,6 +25,7 @@ Lee `.claude/memory/decisiones.md`: una decisión del equipo es un criterio de r
 
 - Ejecuta los tests y comprueba coherencia de endpoints y firmas contra `spec` y `design.md`.
 - Revisa los requisitos no funcionales de `docs/epicas/E0.md`: castellano, euros con coma decimal, `Europe/Madrid`, labels, accesibilidad y contraste, y sin mapa/GPS/tiempo real/login. Si hay cambios en `apps/web/`, ejecuta también `npx tsc -p apps/web/tsconfig.json --noEmit`.
+- Estilo de la web (`implement-web` §7b): cada elemento visible lleva su clase de `apps/web/src/index.css`, sin `style={{…}}` ni otro `.css`. Si falta, es `REJECT CODE`.
 - Revisa los estándares de `CLAUDE.md`: dominio en funciones puras con reloj inyectado, códigos de error de las épicas, céntimos enteros.
 - Revisa la seguridad: validación con zod, SQL con parámetros, ningún secreto.
 - Veredicto: `APPROVED` | `REJECT CODE` | `WRONG OR AMBIGUOUS SPEC`.

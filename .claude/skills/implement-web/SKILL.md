@@ -10,6 +10,7 @@ Hermana de `implement-api`. Los tests están en `apps/web/src/test/<épica>-us-<
 ## 1. Dónde va cada cosa
 
 - `apps/web/src/App.tsx`: componente raíz (`<App />`). Los tests renderizan lo que diga `## Interfaz y datos de prueba` del `design.md`; por defecto, `<App />`.
+- `apps/web/src/index.css`: estilos base ya hechos (§7b). Solo se le añade una regla si falta una clase.
 - `apps/web/src/components/<Tema>.tsx`: componentes de vista que el design nombre.
 - `apps/web/src/api.ts` (o similar): funciones `fetch` tipadas, si hay más de una vista que las use.
 - Nunca en `apps/web/src/test/`: ahí solo escribe `test-creator`.
@@ -17,7 +18,7 @@ Hermana de `implement-api`. Los tests están en `apps/web/src/test/<épica>-us-<
 ## 2. Reglas obligatorias (`docs/epicas/E0.md` y `CLAUDE.md`)
 
 - React + TypeScript estricto: sin `any`. Tipa las respuestas JSON con los contratos del `design.md`.
-- Sin librerías nuevas de UI ni CSS externos (un `<style>` o un `.css` propio basta).
+- Sin librerías nuevas de UI ni CSS externos: los estilos ya están en `apps/web/src/index.css` (ver §7b).
 - Textos en castellano.
 - Fuera de alcance: mapa, GPS, tiempo real e IA. Una lista o tabla con cifras basta.
 
@@ -62,7 +63,7 @@ if (!r.ok) {
   setError(`${e.message} (${e.code})`);
 }
 // ...
-{error && <p role="alert">{error}</p>}
+{error && <p role="alert" className="alerta">{error}</p>}
 ```
 
 ## 6. Importes
@@ -78,8 +79,27 @@ const euros = (c: number) => `${(c / 100).toFixed(2).replace('.', ',')} €`;
 - Cada control con `<label>` asociado (envolvente o `htmlFor`/`id`).
 - Roles semánticos: `button` para acciones, `heading` (`h1`/`h2`) para títulos, `table` para datos tabulares, `alert` para errores.
 - Contraste suficiente (texto oscuro sobre fondo claro, sin color como única señal).
-- Responsive: `meta viewport` ya está en `index.html`; usa CSS fluido (`max-width`, `flex-wrap`), sin anchos fijos.
+- Responsive: lo dan las clases de §7b (`flex-wrap`, `grid`); no pongas anchos fijos.
 - Los tests buscan por rol, label y texto: usa exactamente los textos del `design.md`.
+
+## 7b. Estilo (barato: solo clases ya hechas)
+
+El diseño está decidido en `apps/web/src/index.css`, importado en `main.tsx`. No diseñes: pon a cada elemento visible su clase.
+
+| Elemento | Clase |
+|---|---|
+| Cada bloque de la pantalla (lista, ficha, formulario) | `<section className="panel">` con su `<h2>` |
+| Fila de filtros o de campos de formulario | `className="filtros"` (cada control dentro de su `<label>`) |
+| Lista de elementos y cada elemento | `<ul className="lista">` y `<li className="fila">`; el primer hijo es el nombre o id |
+| Número con su texto (`Bicis 10`, `2,50 €`) | `<span className="cifra">` |
+| Estado o marca corta (`NORMAL`, `batería baja`, bono) | `<span className="etiqueta ok\|aviso\|error">` (verde bien, ámbar atención, rojo problema) |
+| Botón secundario / acción principal | `className="boton"` / `className="boton-primario"` |
+| Error de negocio o de carga | `<p role="alert" className="alerta">` |
+
+- Orden de la pantalla: título, filtros o formulario, resultado (lista), detalle (ficha) justo debajo de lo que lo abre.
+- Prohibido: `style={{…}}`, colores o tamaños sueltos en el componente, otro fichero `.css`.
+- Si de verdad falta una clase, añade UNA regla corta a `index.css` con un comentario de para qué es; no reescribas las existentes.
+- Las clases no cambian textos ni roles: los tests siguen buscando lo mismo.
 
 ## 8. Cómo iterar
 
