@@ -32,6 +32,7 @@ Producir la spec (`Spec.md`) de UNA historia o grupo de historias dentro de un c
   - Requisitos y escenarios Gherkin (Dado / Cuando / Entonces), uno por criterio de aceptación de la historia, con su id (`[US-<n>] CA<k>`) para que el test lo cite en el nombre.
   - Códigos de error HTTP (`409`/`422`) con `{ code, message }` y nombres del contrato, **exactamente como en la épica**.
   - Reglas de negocio expresadas de forma que quepan en funciones puras con el reloj inyectado (`now`), horas en `Europe/Madrid`, importes en céntimos enteros.
+- `openspec/changes/<change>/design.md` con la sección `## Interfaz y datos de prueba` (endpoints, funciones puras con firma, datos de partida), escrito en la misma pasada que la spec. Es de donde `test-creator` saca los nombres; no puede añadir comportamiento que la spec no tenga.
 - Un resumen corto (qué cubre, qué decisiones tomaste, qué queda abierto) para la revisión del humano.
 
 ## Reglas
@@ -61,4 +62,5 @@ Producir la spec (`Spec.md`) de UNA historia o grupo de historias dentro de un c
 
 - Todos los criterios de la historia tienen escenario y no hay "Preguntas abiertas" sin resolver.
 - La spec es coherente con `openspec/specs/` y con los códigos de error de la épica.
-- El DEV ha recibido el resumen y la ruta de la spec para aprobarla (puerta humana antes de pasar a test-creator).
+- `design.md` existe con la sección `Interfaz y datos de prueba` completa y coherente con la spec.
+- El DEV ha recibido el resumen y las rutas de la spec y del `design.md` para aprobarlos juntos (puerta humana antes de pasar a test-creator).
