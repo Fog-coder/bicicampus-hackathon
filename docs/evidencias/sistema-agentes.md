@@ -1,0 +1,73 @@
+# Sistema de agentes
+
+## Mapa
+
+El comando `/ciclo <épica>` (`.claude/commands/ciclo.md`) orquesta el ciclo completo de una épica, desde las historias hasta abrir la PR. Las personas intervienen en tres puntos: aprobar las historias, aprobar la spec y fusionar la PR.
+
+```mermaid
+flowchart LR
+    start(["👤 /ciclo EX.md"]) --> SC
+
+    subgraph REQ["Requisitos"]
+        EX[/"EX.md (épica)"/] --> SC
+        g1[["redact-gherkin.skill"]] -.-> SC
+        SC["story-creator<br/>Sonnet"] --> ST[/"Story.md"/]
+        ST --> H1{"👤 DEV<br/>¿aprueba historias?"}
+        H1 -- NOT APPROVED --> SC
+        H1 -- APPROVED --> SP["story-publisher<br/>Haiku"]
+        g2[["open-issue.skill"]] -.-> SP
+        SP --> ISS[("GitHub issue")]
+    end
+
+    subgraph SPEC["Spec"]
+        ISS --> SPC["spec-creator<br/>Sonnet"]
+        g3[["create-spec.skill"]] -.-> SPC
+        g4[["modify-spec.skill"]] -.-> SPC
+        SPC --> SPM[/"Spec.md"/]
+        SPM --> H2{"👤 DEV<br/>¿aprueba spec?"}
+        H2 -- NOT APPROVED --> SPC
+    end
+
+    subgraph IMPL["Implementación y calidad"]
+        H2 -- APPROVED --> TC["test-creator<br/>Sonnet"]
+        TC --> TF[/"test file"/]
+        TF --> CW["code-writer<br/>Haiku"]
+        CW --> CF[/"code files"/]
+        CF --> CR["code-reviewer<br/>Sonnet"]
+        g5[["open-pr.skill"]] -.-> CR
+        CR -- Reject code --> CW
+    end
+
+    CR -- "code does not fulfill the spec" --> SPC
+    CR -- APPROVED --> PR[("Open PR")]
+    PR --> H3(["👤 Merge PR"])
+```
+
+| Agente | Fase | Modelo | Entrada | Salida | Herramientas / skills | Puerta humana |
+|---|---|---|---|---|---|---|
+| `/ciclo` (orquestador) | — | modelo de la sesión (Sonnet) | id de la épica (`EX.md`) | ciclo completo hasta la PR abierta | Agent, WebFetch | lanzarlo y fusionar la PR al final |
+| story-creator | Requisitos | Sonnet | épica (`docs/epicas/EX.md`) | `Story.md` con historias y criterios Gherkin | `redact-gherkin.skill` | **DEV aprueba las historias**; si no, vuelve a story-creator |
+| story-publisher | Requisitos | Haiku | `Story.md` aprobado | issues de historia en GitHub | `open-issue.skill` | — (solo publica lo ya aprobado) |
+| spec-creator | Spec | Sonnet | issue de la historia | `Spec.md` | `create-spec.skill`, `modify-spec.skill` | **DEV aprueba la spec**; si no, vuelve a spec-creator |
+| test-creator | Calidad | Sonnet | `Spec.md` aprobada | fichero de tests (un test por criterio) | — | — |
+| code-writer | Implementación | Haiku | fichero de tests (y la spec) | ficheros de código | — | — |
+| code-reviewer | Calidad | Sonnet | spec, tests y código | APPROVED → abre la PR · Reject code → code-writer · la spec no se cumple → spec-creator | `open-pr.skill` | — (revisor independiente); la PR la fusiona una persona |
+
+Cada bucle de corrección (historias, spec y revisión de código) tiene un máximo de **2 vueltas**. Si se supera, el ciclo se para y pide ayuda a una persona.
+
+## Por qué este diseño
+
+- **Una responsabilidad por agente y contratos por fichero.** Cada agente recibe rutas (`EX.md`, `Story.md`, `Spec.md`, tests y código) y deja otro fichero. Así se ve la trazabilidad épica → historia → spec → test → código → PR.
+- **Puertas humanas donde un error sale más caro:** en las historias (qué se construye), en la spec (la fuente de verdad) y en el merge (lo que entra en `main`).
+- **Tests antes que código.** test-creator escribe los tests desde la spec y code-writer implementa contra ellos, de modo que el código no puede redefinir lo que se espera.
+- **Revisor independiente.** code-reviewer no escribe código y puede devolver el trabajo al código o a la spec, según dónde esté el fallo.
+- **Modelo según la tarea:**
+  - Sonnet donde hay que razonar: historias, spec, tests y revisión.
+  - Haiku en tareas mecánicas o muy acotadas: publicar issues, e implementar contra tests ya escritos y con un revisor Sonnet detrás.
+  - Opus no se usa en el ciclo.
+
+## Qué no automatizamos (y por qué)
+
+- **Aprobar historias y specs.** Lo hace una persona del equipo: un agente no se aprueba a sí mismo, y un error de alcance en esta fase se arrastra por todo lo demás.
+- **Fusionar la PR.** Solo cuenta lo que está en `main`, así que esa decisión la toma una persona con el CI en verde.
+- **Editar las épicas.** Son la entrada oficial de la organización: se descargan íntegras y no se tocan.
