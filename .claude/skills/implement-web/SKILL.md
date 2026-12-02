@@ -83,7 +83,7 @@ const euros = (c: number) => `${(c / 100).toFixed(2).replace('.', ',')} €`;
 
 ## 8. Cómo iterar
 
-1. `npx vitest run <fichero de test>`.
+1. `npx vitest run --root apps/web src/test/<fichero>` (desde la raíz, sin `--root` falla con `document is not defined`: el entorno `jsdom` está en `apps/web/vite.config.ts`).
 2. Lee el primer fallo y arregla lo mínimo.
 3. Repite hasta 5 veces como máximo. Si sigue fallando, PARA y devuelve el error.
 4. Al terminar: `npx tsc -p apps/web/tsconfig.json --noEmit`.

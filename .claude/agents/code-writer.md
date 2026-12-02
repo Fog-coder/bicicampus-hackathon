@@ -31,7 +31,7 @@ Puedes editar en `apps/api/src/` y en `apps/web/src/`, nunca en `apps/api/test/`
 
 ## Verificación
 
-Ejecuta `npx vitest run` solo sobre los ficheros afectados.
+Ejecuta los tests solo sobre los ficheros afectados: API con `npx vitest run apps/api/test/<fichero>`; UI con `npx vitest run --root apps/web src/test/<fichero>` (sin `--root` falla por falta de `jsdom`).
 
 ## Correcciones
 
@@ -42,7 +42,7 @@ Si recibes la ruta de un informe de revisión, léelo y corrige SOLO sus hallazg
 
 - Lee con Read, busca con Grep y Glob, escribe con Write o Edit. Nunca `cat`, `grep`, `sed`, `find`, `head` ni heredocs por Bash.
 - Un comando por llamada, desde la raíz del repo (ya estás en ella): sin `cd`, `&&`, `;`, `|`, `2>&1`, `timeout` ni `$(…)`.
-- Solo estos comandos: `npx vitest run <fichero>`, `npx tsc -p apps/api/tsconfig.json --noEmit`, `npx tsc -p apps/web/tsconfig.json --noEmit`, `npm test`, `git status` y `git diff`. Cualquier otro pide permiso a la persona.
+- Solo estos comandos: `npx vitest run <fichero>`, `npx vitest run --root apps/web src/test/<fichero>`, `npx tsc -p apps/api/tsconfig.json --noEmit`, `npx tsc -p apps/web/tsconfig.json --noEmit`, `npm test`, `git status` y `git diff`. Cualquier otro pide permiso a la persona.
 
 ## Nunca
 

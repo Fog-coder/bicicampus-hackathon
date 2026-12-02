@@ -12,7 +12,7 @@ Si no es `main` no hay CI: ejecuta antes `npm ci`, `npm run build` y `npm test` 
 
 - Comprueba que estás en la rama `us-<n>-<slug>` (o `crn-us-<n>-<slug>`), no en `main` ni en `develop`.
 - Necesitas: número de historia e issue, nombre del change de OpenSpec y la ruta del informe de revisión.
-- Comprueba que `npx vitest run` está en verde. Si falla, para y avisa.
+- Comprueba que `npm test` está en verde (no `npx vitest run` desde la raíz: falla en los tests de la web por falta de `jsdom`). Si falla, para y avisa.
 
 ## Pasos
 

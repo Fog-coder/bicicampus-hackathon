@@ -54,7 +54,7 @@ const app = createApp(db, () => new Date('2026-12-01T09:10:00+01:00')); // marte
 
 ## Tests de UI (`apps/web/src/test/`)
 
-Para criterios de vista (lo que el usuario ve y hace). Entorno `jsdom` de `apps/web/vite.config.ts`. Lo que se renderiza, los textos y el JSON salen del `design.md`.
+Para criterios de vista (lo que el usuario ve y hace). Entorno `jsdom` de `apps/web/vite.config.ts`: se ejecutan con `npx vitest run --root apps/web src/test/<fichero>` (desde la raíz sin `--root` fallan con `document is not defined`). Lo que se renderiza, los textos y el JSON salen del `design.md`.
 
 - Usa `render`, `screen`, `fireEvent` y `cleanup` de `@testing-library/react`. `userEvent` solo si ya está instalado; no instales paquetes.
 - **Obligatorio `afterEach(cleanup)`**: `vite.config.ts` no tiene `globals: true`, así que RTL no limpia el DOM entre `it` y los `getBy*` verían elementos de tests anteriores.
