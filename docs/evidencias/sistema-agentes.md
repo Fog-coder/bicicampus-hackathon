@@ -34,11 +34,11 @@ flowchart LR
         g6[["write-tests.skill"]] -.-> TC
         TC -- "BLOQUEADO: spec ambigua" --> SPC
         TC --> TF[/"test file"/]
-        TF --> TR["code-reviewer (tests)<br/>Sonnet"]
+        TF --> TR["code-reviewer (tests)<br/>Haiku"]
         TR -- "tests do not match the spec" --> TC
         TR -- TESTS OK --> CW["code-writer<br/>Haiku"]
         CW --> CF[/"code files"/]
-        CF --> CR["code-reviewer (code)<br/>Sonnet"]
+        CF --> CR["code-reviewer (code)<br/>Haiku"]
         g5[["open-pr.skill"]] -.-> CR
         CR -- Reject code --> CW
     end
@@ -57,8 +57,8 @@ flowchart LR
 | spec-creator | Spec | Sonnet | issue de la historia | `docs/specs/<épica>-<id-historia>.md` | `create-spec.skill`, `modify-spec.skill` | **DEV aprueba la spec**; si no, vuelve a spec-creator |
 | test-creator | Calidad | Sonnet | `Spec.md` aprobada (y, en corrección, hallazgos en `docs/trabajos/revisiones/`) | fichero de tests en `apps/api/test/` (un test por criterio) o `BLOQUEADO` si la spec es ambigua | `write-tests.skill`; Read, Grep, Glob, Write, Edit (sin Bash) | — |
 | code-writer | Implementación | Haiku | fichero de tests (y la spec) | ficheros de código | — | — |
-| code-reviewer (tests) | Calidad | Sonnet | spec y tests, antes de que exista código | tests OK → code-writer · los tests no reflejan la spec → test-creator · spec incorrecta o ambigua → spec-creator | — | — (revisor independiente) |
-| code-reviewer (código) | Calidad | Sonnet | spec, tests ya validados y código | APPROVED → abre la PR · Reject code → code-writer · spec incorrecta o ambigua → spec-creator | `open-pr.skill` | — (revisor independiente); la PR la fusiona una persona |
+| code-reviewer (tests) | Calidad | Haiku | spec y tests, antes de que exista código | tests OK → code-writer · los tests no reflejan la spec → test-creator · spec incorrecta o ambigua → spec-creator | — | — (revisor independiente) |
+| code-reviewer (código) | Calidad | Haiku | spec, tests ya validados y código | APPROVED → abre la PR · Reject code → code-writer · spec incorrecta o ambigua → spec-creator | `open-pr.skill` | — (revisor independiente); la PR la fusiona una persona |
 
 code-reviewer es un solo agente que interviene dos veces con entradas distintas. Siempre devuelve el trabajo al **primer eslabón roto** de la cadena spec → tests → código. Los hallazgos viajan como fichero (`docs/trabajo/revisiones/US-<n>-<tests|code>-v<k>.md`), no en el prompt, para no cargar el contexto del orquestador y dejar trazadas las vueltas.
 
@@ -79,6 +79,20 @@ Un CR entra por el mismo `/ciclo` (`/ciclo CR1`), con los mismos agentes y las m
 | code-writer y code-reviewer | Sin cambios. |
 | Final | Añade una sección `## CRn` a `docs/evidencias/cambios-requisitos.md`: historias, specs, PR, tests, vueltas de corrección y coste (final − inicial). |
 
+## Memoria compartida
+
+La memoria del sistema vive en `.claude/memory/`, versionada en git: cualquier persona o agente, en cualquier máquina, lee lo mismo. La memoria personal de Claude Code no se comparte, así que no sirve para un equipo.
+
+| Fichero | Qué guarda | Lo escribe | Lo leen |
+|---|---|---|---|
+| `decisiones.md` | Decisiones de diseño y alcance que no están en épicas ni specs | `/ciclo` al terminar cada historia, y las personas | story-creator, spec-creator, code-reviewer |
+| `glosario.md` | Nombre en el código de cada concepto: tabla, endpoint y capacidad OpenSpec | `/ciclo` al terminar cada historia | spec-creator, code-writer |
+| `lecciones.md` | Fallos del propio sistema de agentes y su arreglo | `/ciclo` al terminar cada historia, y las personas | retrospectiva del equipo |
+
+- **No duplica fuentes de verdad:** el comportamiento está en `openspec/specs/`, el dominio en `E0.md` y los patrones de código en las skills. La memoria guarda solo lo que no cabe en ninguno.
+- **Un solo escritor por historia:** el orquestador, al final del ciclo y a partir de los informes y las puertas. Los subagentes solo leen, así no pagan contexto escribiendo ni se contradicen.
+- **Corta y de solo añadir:** una línea por entrada, con fecha y enlace, y menos de ~80 líneas por fichero, porque los agentes la leen en cada ciclo.
+
 ## Por qué este diseño
 
 - **Una responsabilidad por agente y contratos por fichero.** Cada agente recibe rutas (`EX.md`, `Story.md`, `Spec.md`, tests y código) y deja otro fichero. Así se ve la trazabilidad épica → historia → spec → test → código → PR.
@@ -87,8 +101,8 @@ Un CR entra por el mismo `/ciclo` (`/ciclo CR1`), con los mismos agentes y las m
 - **Revisor independiente.** code-reviewer no escribe código y devuelve el trabajo al primer eslabón roto: a la spec, a los tests o al código.
 - **Los cambios de requisitos no necesitan otro sistema.** Un CR recorre el mismo ciclo con las mismas puertas; solo cambia qué hace cada agente (modificar en lugar de crear). Así el sistema absorbe CR1 y CR2 sin rediseñarse, y cada CR queda trazado y con su coste.
 - **Modelo según la tarea:**
-  - Sonnet donde hay que razonar: historias, spec, tests y revisión.
-  - Haiku en tareas mecánicas o muy acotadas: publicar issues, e implementar contra tests ya escritos y con un revisor Sonnet detrás.
+  - Sonnet donde hay que razonar: historias, spec y tests.
+  - Haiku en tareas mecánicas o muy acotadas: publicar issues, implementar contra tests ya escritos y revisar. La revisión pasó de Sonnet a Haiku para ahorrar presupuesto: es una comprobación acotada (cada `CA<m>` contra su test, los tests en verde y los estándares de una lista), con la spec y los tests ya aprobados por una persona o revisados antes.
   - Opus no se usa en el ciclo.
 
 ## Qué no automatizamos (y por qué)

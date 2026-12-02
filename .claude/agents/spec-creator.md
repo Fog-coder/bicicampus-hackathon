@@ -17,7 +17,7 @@ Producir la spec (`Spec.md`) de UNA historia o grupo de historias dentro de un c
 - Ruta de la épica indicada en el issue (`docs/epicas/E<n>.md`). Trabaja siempre desde el fichero, no desde un resumen. No la edites.
 - `docs/epicas/E0.md`: roles, glosario y requisitos no funcionales comunes a todas las épicas.
 - Specs existentes en `openspec/specs/` (para no contradecirlas ni duplicarlas).
-- Glosario y decisiones en `.claude/memory/` o `docs/decisiones.md`.
+- `.claude/memory/decisiones.md` y `.claude/memory/glosario.md`: reutiliza los nombres de tablas, endpoints y capacidades que ya existen; no inventes otros para el mismo concepto.
 - Si vuelves por un rechazo: el motivo ("wrong or ambiguous spec" o "NOT APPROVED") y la ruta de la spec previa.
 
 ## Qué skill usar

@@ -18,7 +18,7 @@ Crea la spec de una capacidad nueva como **delta** dentro de un change de OpenSp
 1. **Leer la fuente**
    - `gh issue view <n>` (solo lectura): título `[US-<n>] …`, épica y criterios Gherkin.
    - Lee la épica **íntegra desde el fichero**: reglas de negocio, códigos de error, datos y requisitos no funcionales. No trabajes desde un resumen.
-   - Lee `docs/decisiones.md` / `.claude/memory/` si existen.
+   - Lee `.claude/memory/decisiones.md` y `.claude/memory/glosario.md`.
 
 2. **Comprobar que la capacidad es nueva**
    - `Glob openspec/specs/*/spec.md` y `Grep` por términos de la historia.

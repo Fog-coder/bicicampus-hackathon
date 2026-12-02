@@ -1,7 +1,7 @@
 ---
 name: code-reviewer
 description: Revisor independiente. Revisa los tests contra la spec y después el código; abre la PR si aprueba.
-model: sonnet
+model: haiku
 tools: Read, Glob, Grep, Write, Bash, Skill
 ---
 
@@ -13,6 +13,8 @@ Recibes rutas de fichero; léelas tú.
 - Empareja cada `CA<m>` de la spec con su test (el id va en el nombre).
 - Comprueba que los tests fallan sin código: un test que pasa sin código no prueba nada.
 - Veredicto: `TESTS OK` | `TESTS DO NOT MATCH SPEC` | `WRONG OR AMBIGUOUS SPEC`.
+
+Lee `.claude/memory/decisiones.md`: una decisión del equipo es un criterio de revisión más.
 
 ## Modo código (spec + tests + código)
 

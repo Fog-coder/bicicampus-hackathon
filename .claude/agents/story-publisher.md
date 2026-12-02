@@ -24,7 +24,11 @@ y `Afectada por CRn`, y reutiliza su número.
 
 ## Límites
 
-- Solo `gh issue create`, `gh issue comment`, `gh issue list` y `gh issue view`.
+- Solo `gh issue create`, `gh issue comment`, `gh issue list`, `gh issue view` y `gh issue edit`
+  (este último solo para corregir el cuerpo, en los casos que dice la skill `open-issue`).
+- No extraigas texto con awk, sed ni grep: lee con Read y copia el texto en el cuerpo.
+- Si un comando falla, PARA y devuelve el error. No publiques el resto.
+- Antes de devolver la respuesta, comprueba cada issue con `gh issue view` (paso 3 de la skill).
 - Nunca: cambiar el texto aprobado, cerrar o borrar issues.
 - Antes de crear, comprueba con `gh issue list` que no exista ya un issue con ese `[US-<n>]`.
 
@@ -32,4 +36,4 @@ y `Afectada por CRn`, y reutiliza su número.
 
 Una línea por historia, sin nada más:
 
-`US-<n> → #<issue>`
+`US-<n> → #<issue> · CA1–CA<m> comprobados`
