@@ -51,6 +51,7 @@ Trabaja desde `docs/epicas/$ARGUMENTS.md`. Si no existe, descárgalo con WebFetc
 
 ## 2. Por cada historia (issue), en orden
 
+
 1. Usa el subagente `spec-creator` (Sonnet) con el número del issue.
    Deja la spec en un change de OpenSpec por historia: `openspec/changes/us-<n>-<slug>/specs/<capacidad>/spec.md`.
    Apunta la ruta del change y de la spec: son las que pasas a los demás agentes.
@@ -59,19 +60,21 @@ Trabaja desde `docs/epicas/$ARGUMENTS.md`. Si no existe, descárgalo con WebFetc
      (no crees otra), indicando qué cambia y por qué CR.
 
 2. 🚦 PUERTA HUMANA 2 — spec
-   Muestra la spec y PARA.
+   Muestra la spec y su `design.md` (los deja `spec-creator` en la misma pasada) y PARA.
    No sigas hasta que una persona escriba "APROBADO".
    Si no lo aprueba, vuelve a (1) con sus comentarios.
 
 3. Actualiza la rama base (`git fetch`) y crea la rama de la historia desde ella (si ya existe porque vienes de una vuelta atrás, cámbiate a ella):
    `git checkout -b us-<n>-<slug>` *(modo CR: `$ARGUMENTS-us-<n>-<slug>`, en minúsculas)*.
 
-4. Usa el subagente `test-creator` (Sonnet) con la ruta de la spec aprobada.
+4. Usa el subagente `test-creator` (Sonnet) con las rutas de la spec aprobada y de su `design.md`.
    Escribe los ficheros de test (un test por criterio, `[US-<n>] CA<m>` en el nombre) y devuelve sus rutas.
    Si responde **BLOQUEADO** (a la spec le falta un nombre, un dato o un resultado comprobable), vuelve a (1)
    pasando los `CA<m>` bloqueados; cuenta como vuelta del bucle de spec.
    *(modo CR)* Ajusta los tests de los criterios que cambian y añade los nuevos; no borres tests de
-   criterios que siguen vigentes.
+   criterios que siguen vigentes. Pásale también las rutas de los tests existentes y de `docs/epicas/$ARGUMENTS.md`.
+   Los tests de criterios eliminados o invalidados los marca como obsoletos (`OBSOLETOS` en su respuesta)
+   y los retira; anótalos para `docs/evidencias/cambios-requisitos.md`.
 
 5. Usa el subagente `code-reviewer` (Haiku) solo con las rutas de la spec y de los tests: todavía no hay código.
    Empareja cada criterio de la spec con su test por el id `CA<m>` y comprueba que los tests fallan antes de

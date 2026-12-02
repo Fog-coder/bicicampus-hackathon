@@ -24,7 +24,7 @@ flowchart LR
         ISS --> SPC["spec-creator<br/>Sonnet"]
         g3[["create-spec.skill"]] -.-> SPC
         g4[["modify-spec.skill"]] -.-> SPC
-        SPC --> SPM[/"Spec.md"/]
+        SPC --> SPM[/"Spec.md + design.md"/]
         SPM --> H2{"👤 DEV<br/>¿aprueba spec?"}
         H2 -- NOT APPROVED --> SPC
     end
@@ -54,8 +54,8 @@ flowchart LR
 | `/ciclo` (orquestador) | — | modelo de la sesión (Sonnet) | id de la épica o del CR | ciclo completo hasta la PR abierta | Agent, WebFetch | lanzarlo y fusionar la PR al final |
 | story-creator | Requisitos | Sonnet | `docs/epicas/<id>.md` | `docs/trabajo/historias-<id>.md` con historias y criterios Gherkin | `redact-gherkin.skill` | **DEV aprueba las historias**; si no, vuelve a story-creator |
 | story-publisher | Requisitos | Haiku | historias aprobadas | issues de historia en GitHub | `open-issue.skill` | — (solo publica lo ya aprobado) |
-| spec-creator | Spec | Sonnet | issue de la historia | `docs/specs/<épica>-<id-historia>.md` | `create-spec.skill`, `modify-spec.skill` | **DEV aprueba la spec**; si no, vuelve a spec-creator |
-| test-creator | Calidad | Sonnet | `Spec.md` aprobada (y, en corrección, hallazgos en `docs/trabajos/revisiones/`) | fichero de tests en `apps/api/test/` (un test por criterio) o `BLOQUEADO` si la spec es ambigua | `write-tests.skill`; Read, Grep, Glob, Write, Edit (sin Bash) | — |
+| spec-creator | Spec | Sonnet | issue de la historia | `openspec/changes/<change>/specs/<capacidad>/spec.md` y `design.md` del mismo change (sección `Interfaz y datos de prueba`) | `create-spec.skill`, `modify-spec.skill` | **DEV aprueba spec y design juntos**; si no, vuelve a spec-creator |
+| test-creator | Calidad | Sonnet | `Spec.md` aprobada y su `design.md` (y, en corrección, hallazgos en `docs/trabajo/revisiones/`) | fichero de tests en `apps/api/test/` (un test por criterio) o `BLOQUEADO` si la spec es ambigua | `write-tests.skill`; Read, Grep, Glob, Write, Edit (sin Bash) | — |
 | code-writer | Implementación | Haiku | fichero de tests (y la spec) | ficheros de código | — | — |
 | code-reviewer (tests) | Calidad | Haiku | spec y tests, antes de que exista código | tests OK → code-writer · los tests no reflejan la spec → test-creator · spec incorrecta o ambigua → spec-creator | — | — (revisor independiente) |
 | code-reviewer (código) | Calidad | Haiku | spec, tests ya validados y código | APPROVED → abre la PR · Reject code → code-writer · spec incorrecta o ambigua → spec-creator | `open-pr.skill` | — (revisor independiente); la PR la fusiona una persona |
