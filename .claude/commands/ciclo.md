@@ -96,7 +96,7 @@ es el coste inicial del CR). El contador es de toda la máquina: no lances otras
 
    Cuenta las vueltas por los ficheros `v<k>` de `docs/trabajo/revisiones/`: si llega a v3, PARA y pide ayuda a una persona.
 
-6. Usa el subagente `code-writer` (Haiku) con las rutas de la spec y de los tests (carga `implement-api` o `implement-web` según la carpeta de los tests, o ambas).
+6. Usa el subagente `code-writer` (Haiku) con las rutas de la spec, de su `design.md` y de los tests (carga `implement-api` o `implement-web` según la carpeta de los tests, o ambas).
    Escribe el código hasta que esos tests pasen, sin modificarlos, y devuelve las rutas de los ficheros que tocó.
 
 7. Usa el subagente `code-reviewer` (Haiku, skill `open-pr`) con las rutas de la spec, de su `design.md`, los tests y el código.
