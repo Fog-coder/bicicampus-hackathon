@@ -95,4 +95,5 @@ Un CR entra por el mismo `/ciclo` (`/ciclo CR1`), con los mismos agentes y las m
 
 - **Aprobar historias y specs.** Lo hace una persona del equipo: un agente no se aprueba a sí mismo, y un error de alcance en esta fase se arrastra por todo lo demás.
 - **Fusionar la PR.** Solo cuenta lo que está en `main`, así que esa decisión la toma una persona con el CI en verde.
+- **La base técnica.** El monorepo, `createApp(db)`, el formato de errores y los tests de humo no salen de ninguna historia, así que no pasan por `/ciclo`. Se hicieron como change de OpenSpec (`bootstrap-monorepo`, capacidad `api-base`) con aprobación humana, antes de E1, para que todas las historias partan de la misma base.
 - **Editar las épicas.** Son la entrada oficial de la organización: se descargan íntegras y no se tocan.
