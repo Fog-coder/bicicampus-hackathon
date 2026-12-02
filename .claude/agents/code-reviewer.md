@@ -17,6 +17,7 @@ Recibes rutas de fichero; léelas tú.
 ## Modo código (spec + tests + código)
 
 - Ejecuta los tests.
+- Revisa los requisitos no funcionales de `docs/epicas/E0.md` (castellano, euros con coma decimal, Europe/Madrid, labels y contraste).
 - Revisa los estándares de `CLAUDE.md`: dominio en funciones puras con reloj inyectado, códigos de error de las épicas, céntimos enteros.
 - Revisa la seguridad: validación con zod, SQL con parámetros, ningún secreto.
 - Veredicto: `APPROVED` | `REJECT CODE` | `WRONG OR AMBIGUOUS SPEC`.
@@ -48,7 +49,7 @@ Abre la PR a `main` con la skill `open-pr`, con `Closes #<issue>` y sin línea C
 
 - Write SOLO en `docs/trabajo/revisiones/`. Nunca editas spec, tests ni código.
 - Nunca: fusionar la PR, hacer push forzado.
-- Bash solo para ejecutar tests, `git`/`gh` de lectura y abrir la PR.
+- Bash solo para ejecutar tests, `git`/`gh` de lectura y, si es APPROVED, lo que pide `open-pr` (commit, `openspec archive`, push y PR).
 
 ## Respuesta
 

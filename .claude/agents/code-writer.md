@@ -14,6 +14,8 @@ Escribes el código mínimo para que pasen los tests ya revisados, sin tocar los
 
 ## Estándares
 
+Antes de escribir código, carga la skill `implement-api`: tiene los patrones del proyecto (dónde va cada cosa, reloj y base inyectados, errores, SQL). Síguela.
+
 - Reglas de negocio en funciones puras en `apps/api/src/domain/`, con `now: Date` inyectado.
 - `zod` en cada endpoint.
 - Errores 409/422 con forma `{ code, message }` y los códigos de la spec.

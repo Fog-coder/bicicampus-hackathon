@@ -2,14 +2,18 @@ import express from 'express';
 import type Database from 'better-sqlite3';
 import { errorHandler } from './errors.js';
 
-// La base se inyecta: server.ts pasa el fichero real y los tests openDb(':memory:'). Las rutas de las historias la reciben de aquí.
-export function createApp(db: Database.Database) {
+export type Reloj = () => Date;
+
+// La base y el reloj se inyectan: server.ts pasa el fichero real y la hora real;
+// los tests pasan openDb(':memory:') y un reloj fijo, p. ej. () => new Date('2026-12-01T09:10:00+01:00').
+// Cada historia monta su router aquí con app.use('/api', xRouter(db, now)).
+export function createApp(db: Database.Database, now: Reloj = () => new Date()) {
   const app = express();
   app.use(express.json());
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
-  void db; // shortcut: aún sin rutas que la usen; quitar con la primera historia que la use
+  void db, now; // shortcut: aún sin rutas que los usen; quitar con la primera historia que los use
   app.use(errorHandler);
   return app;
 }

@@ -24,7 +24,7 @@ Ya hechas en la rama `chore/scaffolding`, sin commit: se comprobaron con `npm ru
 
 ## 4. Integración y evidencia
 
-- [ ] 4.1 Desde la raíz, `npm ci`, `npm run build` y `npm test` en verde, igual que el CI.
+- [x] 4.1 Desde la raíz, `npm ci`, `npm run build` y `npm test` en verde, igual que el CI.
 - [x] 4.2 Añadir una línea a `docs/evidencias/sistema-agentes.md` ("Qué no automatizamos"): la base técnica se hizo como change de OpenSpec con aprobación humana, sin los agentes del ciclo, porque no sale de ninguna historia. Se comprueba con que la línea está en el fichero.
 
 ## Workflow follow-up
