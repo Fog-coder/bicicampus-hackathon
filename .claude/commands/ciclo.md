@@ -56,7 +56,7 @@ es el coste inicial del CR). El contador es de toda la máquina: no lances otras
 
 1. Usa el subagente `spec-creator` (Sonnet) con el número del issue.
    Deja la spec y su `design.md` en un change de OpenSpec por historia: `openspec/changes/us-<n>-<slug>/specs/<capacidad>/spec.md`.
-   Apunta la ruta del change y de la spec: son las que pasas a los demás agentes.
+   Apunta la ruta del change, de la spec y del `design.md`: son las que pasas a los demás agentes.
    - Historia nueva → skill `create-spec`.
    - *(modo CR)* Historia que modifica US-<n> → skill `modify-spec` sobre la spec existente
      (no crees otra), indicando qué cambia y por qué CR.
@@ -80,7 +80,7 @@ es el coste inicial del CR). El contador es de toda la máquina: no lances otras
    Los tests de criterios eliminados o invalidados los marca como obsoletos (`OBSOLETOS` en su respuesta)
    y los retira; anótalos para `docs/evidencias/cambios-requisitos.md`.
 
-5. Usa el subagente `code-reviewer` (Haiku) solo con las rutas de la spec y de los tests: todavía no hay código.
+5. Usa el subagente `code-reviewer` (Haiku) solo con las rutas de la spec, de su `design.md` y de los tests: todavía no hay código.
    Empareja cada criterio de la spec con su test por el id `CA<m>` y comprueba que los tests fallan antes de
    que exista el código (un test que pasa sin código no prueba nada). Su veredicto es uno de estos tres:
    - **Tests OK** → sigue con (6).
@@ -93,7 +93,7 @@ es el coste inicial del CR). El contador es de toda la máquina: no lances otras
 6. Usa el subagente `code-writer` (Haiku) con las rutas de la spec y de los tests.
    Escribe el código hasta que esos tests pasen, sin modificarlos, y devuelve las rutas de los ficheros que tocó.
 
-7. Usa el subagente `code-reviewer` (Haiku, skill `open-pr`) con las rutas de la spec, los tests y el código.
+7. Usa el subagente `code-reviewer` (Haiku, skill `open-pr`) con las rutas de la spec, de su `design.md`, los tests y el código.
    Los tests ya están validados contra la spec en (5), así que aquí se revisa el código.
    Su veredicto es uno de estos tres:
    - **APPROVED** → con la skill `open-pr` hace commit de la spec, los tests y el código, archiva el change

@@ -59,6 +59,7 @@ Una de estas, más la ruta de la spec afectada:
 
    - En `MODIFIED` copia el requisito completo y edítalo; el nombre debe coincidir exactamente con el de la spec principal. Incluye **todos** sus escenarios vigentes, no solo el cambiado.
    - Mantén las convenciones: id `[US-<n>] CA<k>` en cada escenario, códigos de error exactos de la épica/CR con `{ code, message }`, funciones puras con `now` inyectado, `Europe/Madrid`, céntimos enteros, sin login/mapa/GPS/tiempo real.
+   - Aplica las mismas garantías de calidad: simetría `DEBE` ↔ `Scenario` (sin obligaciones `DEBE` huérfanas sin `THEN` que las compruebe), escenarios negativos verificables en TDD rojo (p. ej. `404` con comprobación de control `200` en la misma ruta o `{ code, message }` de la épica) y cero menciones a `"pregunta abierta"` o `"sin especificar"` en `Requirement` o `Scenario` activos.
    - Cambia solo lo necesario; no reformules requisitos que no se ven afectados.
 
 5. **Redactar `design.md`** (misma pasada, para que el DEV apruebe spec y design juntos)
@@ -69,6 +70,7 @@ Una de estas, más la ruta de la spec afectada:
    - Pasa la autorrevisión del agente `spec-creator` (sección «Antes de entregar»): cada `Entonces` falla sin código, los datos se pueden construir, todo tiene nombre, los resultados son exactos, no hay texto huérfano y cada error tiene su `code`.
    - `openspec validate "<nombre>"` hasta que pase.
    - Comprueba que cada criterio nuevo o cambiado tiene escenario, que ningún escenario contradice requisitos no modificados de `openspec/specs/` y que no quedan escenarios obsoletos.
+   - Comprueba que ningún `Requirement` o `Scenario` activo conserva referencias a `"pregunta abierta"` o `"sin especificar"` (las dudas sin resolver deben quedar marcadas como `BLOQUEADO`).
 
 7. **Dudas**
    - Lo ambiguo no se supone: añade `## Preguntas abiertas`, marca los escenarios afectados como **BLOQUEADO** y devuélvelas al DEV. Si la ambigüedad nace en la épica o la historia, dilo: el arreglo es allí.
