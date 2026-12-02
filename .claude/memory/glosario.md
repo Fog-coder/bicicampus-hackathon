@@ -8,3 +8,6 @@ El glosario del dominio está en `docs/epicas/E0.md`. Aquí solo va cómo se lla
 | Error de negocio | — | 409/422 `{ code, message }` | `api-base` | bootstrap-monorepo |
 | Estación, dock, disponibilidad | `estacion`, `vehiculo` | `GET /api/estaciones` | `estaciones-disponibilidad` | US-1 (#24) |
 | Cálculo de disponibilidad y semáforo | — | función pura `calcularDisponibilidad` (`domain/estaciones.ts`) | `estaciones-disponibilidad` | US-1 (#24) |
+| Ficha de estación con sus vehículos | `estacion`, `vehiculo` | `GET /api/estaciones/:id` (404 si inactiva o no existe) | `ficha-estacion` | US-2 (#25) |
+| Búsqueda de vehículos con filtros | `vehiculo` | `GET /api/vehiculos?tipo&estacionId&soloDisponibles&bateriaMin`; función pura `filtrarVehiculos` (`domain/vehiculos.ts`) | `busqueda-vehiculos` | US-3 (#26) |
+| Vehículo en las respuestas | — | `{ id, tipo, estacionId, estado, bateria }`, `bateria = null` en bicis | `ficha-estacion`, `busqueda-vehiculos` | US-2, US-3 |

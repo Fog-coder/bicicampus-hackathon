@@ -17,6 +17,13 @@ Formato: `- AAAA-MM-DD · <decisión> — <motivo> (<enlace>)`
 - 2026-12-02 · Los hallazgos de revisión viajan como fichero en `docs/trabajo/revisiones/` — no cargan el contexto del orquestador y dejan las vueltas contadas
 - 2026-12-02 · Un CR lo lanza una sola persona con `/ciclo CRn`; las specs que modifican una historia las aprueba quien la hizo — una medición de coste y una sección de evidencia por CR
 
+## Contrato de la API (E1)
+
+- 2026-12-02 · `GET /api/estaciones/:id` responde 404 sin cuerpo para una estación inactiva o inexistente — la épica solo pide 404; el test contrasta con una estación activa por la misma ruta (PR #31)
+- 2026-12-02 · Parámetros de búsqueda inválidos → 422 `VALIDATION_ERROR` — E1 no define código (PR #33)
+- 2026-12-02 · R6 (`reservable`, marca "batería baja") se añade en US-4 con `modify-spec` sobre `busqueda-vehiculos`; los tests de vehículos comparan con `toMatchObject` para que añadir campos no los rompa (PR #33)
+- 2026-12-02 · Si un escenario necesita datos que la semilla no tiene, el test inserta filas extra descritas en el design (p. ej. B-901 en la estación inactiva ST-09) — sin ellas el test pasaría sin código (PR #33)
+
 ## Modelos
 
 - 2026-12-02 · code-reviewer pasa de Sonnet a Haiku — ahorro de presupuesto; la revisión es acotada y la spec y los tests ya están aprobados o revisados (PR de `fix/publicar-historias`)

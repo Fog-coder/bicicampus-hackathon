@@ -11,7 +11,7 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 
 | Épica | Historias | Coste $ | $ por historia |
 |---|---|---|---|
-| E1 | 2 de 4 | 3,11 | 1,56 |
+| E1 | 3 de 4 | 4,41 | 1,47 |
 | infra | — | 1,00 | — |
 
 ## Historias
@@ -22,3 +22,4 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 | E1 | US-1 Listar estaciones | Ballenarcas | 2026-12-02 | 0,50 | 2,12 | 1,62 | 1/0/0 | #29 | aprox.: el inicio es de las 17:14, antes de lanzar `/ciclo`; code-reviewer en Sonnet |
 | infra | entre US-1 y US-2 | Ballenarcas | 2026-12-02 | 2,12 | 2,62 | 0,50 | — | — | conversación en la sesión del ciclo fuera de `/ciclo` |
 | E1 | US-2 Ficha de estación | Ballenarcas | 2026-12-02 | 2,62 | 4,11 | 1,49 | 2/1/0 | #31 | aprox.: el fin se midió después de fusionar |
+| E1 | US-3 Buscar vehículos | Ballenarcas | 2026-12-02 | 4,11 | 5,41 | 1,30 | 1/1/0 | #33 | aprox.: anotada a mano; el inicio es el fin de US-2 e incluye la conversación entre ambas |
