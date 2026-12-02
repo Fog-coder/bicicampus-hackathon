@@ -38,3 +38,7 @@ Formato: `- AAAA-MM-DD · <decisión> — <motivo> (<enlace>)`
 - 2026-12-02 · Cada épica se trabaja en su rama (`e1-estaciones-flota`): las PR de historia van contra ella y la épica entera pasa a `develop`/`main` al terminar — `/ciclo` la usa como rama base si existe
 
 - 2026-12-02 · Rama `develop` como base temporal mientras GitHub Actions no funciona; `/ciclo` y `open-pr` la usan si existe — hay que pasarla a `main` con CI en cuanto vuelva y borrarla
+- 2026-12-02 · US-5 (Puerta 1): los filtros de la pantalla alimentan una lista aparte «Vehículos» (`GET /api/vehiculos` con los filtros) bajo la lista de estaciones, sin filtros al abrir; no afectan a las filas de estaciones — el wireframe no lo definía y no hay endpoint nuevo
+- 2026-12-02 · US-5 (Puerta 1): «Batería ≥» vacío por defecto; el 20 del wireframe es solo un ejemplo — con 20 por defecto «Tipo = Todos» ocultaría las bicis (R5)
+- 2026-12-02 · US-5 (Puerta 2): añadido CA10 — si `GET /api/estaciones` falla (red o no 200) se muestra `<p role="alert">No se pudieron cargar las estaciones</p>` y la pantalla no se rompe; motivo: `App.test.tsx` monta `<App />` sin simular `fetch` y un rechazo no capturado hace fallar `npm test`
+- 2026-12-02 · US-5 (Puerta 2): los fallos de `GET /api/vehiculos` y `GET /api/estaciones/:id` se capturan en silencio (sin mensaje ni CA), por el mismo motivo: en Node el `fetch` con ruta relativa rechaza en cada llamada y la carga inicial de vehículos haría fallar `npm test`
