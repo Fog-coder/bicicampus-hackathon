@@ -28,7 +28,7 @@ Crea la spec de una capacidad nueva como **delta** dentro de un change de OpenSp
    - `openspec list --json`; si `"root": null`, para y avisa (no ejecutes `openspec init`).
    - Nombre en kebab-case ligado a la historia (p. ej. `us-7-reportar-incidencia`). Si ya existe el change, pregunta si continuarlo.
    - `openspec new change "<nombre>"`, luego `openspec status --change "<nombre>" --json`.
-   - Para cada artefacto necesario para `specs` (p. ej. `proposal`), obtén `openspec instructions <id> --change "<nombre>" --json`, sigue su `template` y `rules` (son restricciones tuyas, no las copies al fichero) y escríbelo en `resolvedOutputPath`. **No crees `design` ni `tasks`**: son posteriores a la aprobación de la spec.
+   - Para cada artefacto necesario para `specs` (p. ej. `proposal`), obtén `openspec instructions <id> --change "<nombre>" --json`, sigue su `template` y `rules` (son restricciones tuyas, no las copies al fichero) y escríbelo en `resolvedOutputPath`. El `design` lo escribes en el paso 5, junto a la spec. **No crees `tasks`**: es posterior a la aprobación.
 
 4. **Redactar la spec**
    - Ruta: `openspec/changes/<nombre>/specs/<capacidad>/spec.md` (nombre de capacidad en kebab-case, estable).
@@ -54,13 +54,21 @@ Crea la spec de una capacidad nueva como **delta** dentro de un change de OpenSp
    - Valores concretos (umbrales, plazos, códigos); sin adjetivos vagos.
    - Respeta el alcance: sin login/JWT/OAuth, mapa, GPS ni tiempo real; el producto no lleva IA.
 
-5. **Validar**
-   - `openspec validate "<nombre>"` y corrige hasta que pase.
-   - Revisa la trazabilidad: cada criterio de la historia ↔ al menos un escenario; ningún escenario huérfano.
+5. **Redactar `design.md`** (misma pasada, para que el DEV apruebe spec y design juntos)
+   - `openspec instructions design --change "<nombre>" --json`; sigue su `template` y escríbelo en `resolvedOutputPath`.
+   - Sección obligatoria **`## Interfaz y datos de prueba`**, de donde `test-creator` saca los nombres:
+     - **Endpoints**: método, ruta bajo `/api`, cuerpo de entrada y de respuesta.
+     - **Funciones puras** de `apps/api/src/domain/`: fichero, nombre y firma (con `now: Date`).
+     - **Datos de partida**: ids concretos de las filas sembradas (usuarios, vehículos, estaciones…) que usa cada escenario (sobre el estado semilla de `seed(db)`) y la hora fija del reloj de cada escenario, con su desfase de Madrid. Cómo montar la app lo dice la skill `write-tests`: no lo repitas.
+   - El design no añade ni cambia comportamiento: todo lo que dice debe poder trazarse a un escenario de la spec. Si necesitas decidir algo que la spec no dice, no lo decidas: va a `## Preguntas abiertas`.
 
-6. **Dudas**
+6. **Validar**
+   - `openspec validate "<nombre>"` y corrige hasta que pase.
+   - Revisa la trazabilidad: cada criterio de la historia ↔ al menos un escenario; ningún escenario huérfano; todo nombre del design se usa en algún escenario y todo escenario tiene sus nombres y datos en el design.
+
+7. **Dudas**
    - Lo ambiguo no se supone: añade al final `## Preguntas abiertas` en la spec, marca los escenarios afectados como **BLOQUEADO** y devuélvelas al DEV.
 
 ## Salida
 
-Resumen corto para la revisión del DEV: ruta del change y de la spec, criterios cubiertos (tabla criterio → escenario), decisiones tomadas y preguntas abiertas. Termina pidiendo su aprobación: **no te apruebes a ti mismo** ni pases a tests.
+Resumen corto para la revisión del DEV: ruta del change, de la spec y del `design.md`, criterios cubiertos (tabla criterio → escenario), decisiones tomadas y preguntas abiertas. Termina pidiendo su aprobación: **no te apruebes a ti mismo** ni pases a tests.

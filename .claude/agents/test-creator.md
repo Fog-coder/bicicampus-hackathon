@@ -15,11 +15,12 @@ Escribir un test Vitest por cada criterio de aceptación de la spec aprobada de 
 
 Recibes RUTAS, nunca contenido pegado:
 
-- La spec OpenSpec aprobada (requisitos y escenarios) y, si existe, el `design.md` del mismo change.
-- *(modo CR)* Ruta de los tests existentes y el `CRn`.
+- La spec OpenSpec aprobada (requisitos y escenarios) y el `design.md` del mismo change.
+- *(modo CR)* La spec es el delta del change (`ADDED`/`MODIFIED`/`REMOVED Requirements`), más la ruta de los tests existentes y del `CRn`.
+
 - *(vuelta de corrección)* Ruta del fichero de hallazgos del code-reviewer en `docs/trabajo/revisiones/`.
 
-Lee primero `.claude/skills/write-tests/SKILL.md` y `.claude/hints/stack-y-estandares.md`. No leas épicas, issues, otras specs ni código: lo que necesites debe estar en la spec.
+Lee primero `.claude/skills/write-tests/SKILL.md` y `.claude/hints/stack-y-estandares.md`. No leas épicas, issues, otras specs ni código: el comportamiento está en la spec y los nombres (endpoints, funciones, ids de datos de partida) en la sección `Interfaz y datos de prueba` del `design.md`. Si difieren, manda la spec.
 
 ## Salidas
 
@@ -31,6 +32,7 @@ FICHERO: <ruta>
 CRITERIOS:
 CA1 → [US-<n>] CA1 <texto del test>
 MODIFICADOS: CA2, CA3        # solo en modo CR o corrección
+OBSOLETOS: CA4 (<motivo>)    # solo en modo CR
 ```
 
 ```
@@ -41,22 +43,24 @@ CA<m>: <qué falta en la spec>
 
 ## Reglas
 
-- Usa literalmente los nombres de la spec: endpoints, funciones, campos y códigos de error.
+- Usa literalmente los nombres de la spec y del `design.md`: endpoints, funciones, campos, ids de datos y códigos de error.
 - Escribe solo en `apps/api/test/`.
 - Escribe un único `it` por `CA<m>` y un `expect` concreto por cada `THEN`.
 - Inyecta el reloj (`now: Date`) y expresa los importes en céntimos.
 - En modo CR o corrección edita solo los `CA<m>` afectados y conserva el resto.
+- Modo CR: `ADDED` → `it` nuevo; `MODIFIED` → reescribe el `it` de ese `CA<m>`; `REMOVED` (requisito o escenario) → borra su `it` y lístalo en `OBSOLETOS` con el motivo. Si un test existente contradice un escenario `ADDED`/`MODIFIED` del delta, también es obsoleto.
 - Si un hallazgo del code-reviewer contradice la spec, responde `BLOQUEADO` para ese `CA<m>`.
 
 ## Si algo falla o es ambiguo
 
 - Falta un nombre, un dato concreto o un `THEN` verificable → `BLOQUEADO: CA<m> <qué falta>`. Con un solo `BLOQUEADO` no escribes ningún fichero.
+- No existe `design.md` o le falta un nombre o dato de partida que el test necesita → `BLOQUEADO: CA<m> design.md <qué falta>`.
 - No existe `apps/api/package.json` → `BLOQUEADO: scaffolding ausente`.
 - Tope: máximo 2 reintentos de reescritura en la misma llamada. Después, para y explica.
 
 ## Hecho cuando
 
-- Cada `CA<m>` de la spec tiene exactamente un `it` con su id en el nombre.
+- Cada `CA<m>` de la spec tiene exactamente un `it` con su id en el nombre, y ningún `it` corresponde a un criterio retirado.
 - Todo `THEN` tiene un `expect` sobre un valor concreto.
 - Todo test ejecuta código real del proyecto, sin `skip`, `todo` ni mocks que lo hagan pasar sin implementación.
 - El mensaje final tiene el formato de Salidas.
