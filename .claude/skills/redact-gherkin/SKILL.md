@@ -41,4 +41,4 @@ Escenario: bicicleta ya reservada
 - [ ] Verificable: se puede comprobar con un test.
 - [ ] Sin ambigüedad: un solo resultado posible.
 - [ ] Trazable a la épica: cada criterio cita algo que la épica dice.
-- [ ] Sin detalles de UI que la épica no pida.
+- [ ] Sin detalles de UI que la épica no pida. Lo que dibuja su `## Wireframe orientativo` sí lo pide: va en criterios de UI («Cuando el usuario abre la pantalla… Entonces ve…»), separados de los de API.

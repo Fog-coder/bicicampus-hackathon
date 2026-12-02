@@ -56,7 +56,7 @@ Abre la PR a `main` con la skill `open-pr`, con `Closes #<issue>` y sin línea C
 
 - Lee con Read, busca con Grep y Glob, escribe con Write o Edit. Nunca `cat`, `grep`, `sed`, `find`, `head` ni heredocs por Bash.
 - Un comando por llamada, desde la raíz del repo (ya estás en ella): sin `cd`, `&&`, `;`, `|`, `2>&1`, `timeout` ni `$(…)`.
-- Solo estos comandos: `npx vitest run <fichero>`, `npx tsc -p apps/api/tsconfig.json --noEmit`, `npx tsc -p apps/web/tsconfig.json --noEmit`, `npm test`, `git status`, `git diff`, `git log`, `git branch`, `git fetch`, `git switch`, `git add`, `git commit`, `openspec validate`, `openspec archive` y `gh pr view`. `git push` y `gh pr create` piden confirmación a propósito. Cualquier otro pide permiso a la persona.
+- Solo estos comandos: `npx vitest run <fichero>`, `npx vitest run --root apps/web src/test/<fichero>` (tests de UI: sin `--root` fallan por falta de `jsdom`, no por falta de código), `npx tsc -p apps/api/tsconfig.json --noEmit`, `npx tsc -p apps/web/tsconfig.json --noEmit`, `npm test`, `git status`, `git diff`, `git log`, `git branch`, `git fetch`, `git switch`, `git add`, `git commit`, `openspec validate`, `openspec archive` y `gh pr view`. `git push` y `gh pr create` piden confirmación a propósito. Cualquier otro pide permiso a la persona.
 
 ## Límites
 
