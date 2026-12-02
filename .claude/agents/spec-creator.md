@@ -38,6 +38,8 @@ Producir la spec (`Spec.md`) de UNA historia o grupo de historias dentro de un c
 ## Reglas
 
 - Cada criterio de la historia debe quedar cubierto por al menos un escenario; ningún escenario sin criterio que lo respalde.
+- **Simetría `DEBE` ↔ `Scenario`**: no escribas obligaciones `DEBE` (campos, formas de objeto o reglas) en un `Requirement` que no queden verificadas por al menos un `Scenario` (`THEN`). Si la épica define campos que no cubre ningún `CA` de la historia, propón en el resumen ampliar el `THEN` o añadir un `CA` (o decláralos explícitamente fuera de alcance de la historia) antes de aprobar; los detalles de interfaz/nombres van en `design.md`, no como requisitos huérfanos.
+- **Verificabilidad en TDD rojo**: todo `Scenario` cuyo `THEN` pueda cumplirse sin implementar código (p. ej. `404` sin cuerpo en una ruta nueva) debe exigir un `{ code, message }` concreto de la épica o incluir en el mismo escenario una comprobación de control que falle sin código (p. ej. una petición válida `200` a la misma ruta).
 - Trazabilidad obligatoria: épica → historia → criterio → spec. Cita en la spec la historia y la épica de origen.
 - Una spec debe ser comprobable: sin adjetivos vagos ("rápido", "adecuado"); valores, umbrales y códigos concretos.
 - Respeta el alcance: sin login/JWT/OAuth, mapa, GPS ni tiempo real. El producto no lleva IA.
@@ -70,6 +72,7 @@ Pon en el resumen `Autorrevisión: 6/6` o qué punto no se cumple y por qué.
 - No supongas. Añade una sección "Preguntas abiertas" a la spec y marca los escenarios afectados como BLOQUEADOS.
 - Con preguntas abiertas, el resumen empieza por `DECISIONES PENDIENTES` y la lista, cada una con 2–3 opciones concretas. No pidas aprobación: pide que el DEV decida. Una spec con preguntas abiertas no está lista.
 - Si la ambigüedad viene de la épica o de la historia, dilo explícitamente: el arreglo es en la historia, no en la spec.
+- Prohibido dejar referencias a `"pregunta abierta"` o `"sin especificar"` dentro de bloques `Requirement` o `Scenario` activos de una spec lista para aprobar. Cualquier duda sin resolver mantiene el escenario afectado marcado como `BLOQUEADO` y nunca pasa a `test-creator` hasta resolverse y limpiarse de la spec.
 
 ## Bucle de corrección
 
