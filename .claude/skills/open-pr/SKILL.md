@@ -5,9 +5,12 @@ description: Abre la PR de una historia aprobada por code-reviewer.
 
 Abre la PR de una historia que `code-reviewer` ya aprobó. `main` siempre en verde.
 
+Rama base: `develop` si existe en el remoto (`git ls-remote --heads origin develop`); si no, `main`.
+Si es `develop` no hay CI: ejecuta antes `npm ci`, `npm run build` y `npm test` desde la raíz y pon el resultado en el cuerpo de la PR.
+
 ## Antes de empezar
 
-- Comprueba que estás en la rama `us-<n>-<slug>` (o `crn-us-<n>-<slug>`), no en `main`.
+- Comprueba que estás en la rama `us-<n>-<slug>` (o `crn-us-<n>-<slug>`), no en `main` ni en `develop`.
 - Necesitas: número de historia e issue, nombre del change de OpenSpec y la ruta del informe de revisión.
 - Comprueba que `npx vitest run` está en verde. Si falla, para y avisa.
 
@@ -23,7 +26,7 @@ Abre la PR de una historia que `code-reviewer` ya aprobó. `main` siempre en ver
    Si el archivado falla, para y avisa: no abras la PR.
 3. `git push -u origin <rama>`. Pide confirmación; nunca `--force`.
 4. Escribe el cuerpo en un fichero temporal y ejecuta:
-   `gh pr create --base main --title "[US-<n>] …" --body-file <tmp>`
+   `gh pr create --base <rama base> --title "[US-<n>] …" --body-file <tmp>`
 
 Cuerpo:
 - `Closes #<issue>`

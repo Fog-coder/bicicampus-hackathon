@@ -7,6 +7,9 @@ Vas a orquestar el ciclo completo de $ARGUMENTS siguiendo el workflow SDD del pr
 El mapa del sistema está en `docs/evidencias/sistema-agentes.md`: este comando lo implementa.
 No implementes nada tú: delega en los subagentes y pásales RUTAS de fichero, nunca el contenido.
 
+**Rama base:** `develop` si existe en el remoto (`git ls-remote --heads origin develop`); si no, `main`.
+`develop` solo existe mientras GitHub Actions no funciona: integra el trabajo hasta que se pueda pasar a `main` con el CI.
+
 Cada bucle de corrección tiene un máximo de 2 vueltas. Si se supera, PARA y pide ayuda a una persona.
 
 **Modo CR:** si $ARGUMENTS empieza por `CR`, es un cambio de requisitos. Sigue los mismos pasos
@@ -55,7 +58,7 @@ Trabaja desde `docs/epicas/$ARGUMENTS.md`. Si no existe, descárgalo con WebFetc
    No sigas hasta que una persona escriba "APROBADO".
    Si no lo aprueba, vuelve a (1) con sus comentarios.
 
-3. Crea la rama de la historia desde `main` (si ya existe porque vienes de una vuelta atrás, cámbiate a ella):
+3. Actualiza la rama base (`git fetch`) y crea la rama de la historia desde ella (si ya existe porque vienes de una vuelta atrás, cámbiate a ella):
    `git checkout -b us-<n>-<slug>` *(modo CR: `$ARGUMENTS-us-<n>-<slug>`, en minúsculas)*.
 
 4. Usa el subagente `test-creator` (Sonnet) con la ruta de la spec aprobada.
@@ -82,7 +85,7 @@ Trabaja desde `docs/epicas/$ARGUMENTS.md`. Si no existe, descárgalo con WebFetc
    Los tests ya están validados contra la spec en (5), así que aquí se revisa el código.
    Su veredicto es uno de estos tres:
    - **APPROVED** → con la skill `open-pr` hace commit de la spec, los tests y el código, archiva el change
-     de OpenSpec en la rama (así `openspec/specs/` se actualiza al fusionar), abre la PR a `main` con
+     de OpenSpec en la rama (así `openspec/specs/` se actualiza al fusionar), abre la PR contra la rama base con
      `Closes #<issue>` y devuelve su URL.
    - **Reject code** → vuelve a (6) pasando la ruta del informe de revisión.
    - **Spec incorrecta o ambigua** (al implementar aparece un caso que la spec no resuelve) → vuelve a (1)
