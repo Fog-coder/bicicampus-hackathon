@@ -49,6 +49,8 @@ Crea la spec de una capacidad nueva como **delta** dentro de un change de OpenSp
      ```
 
    - Un `Requirement` por regla de negocio; al menos un `Scenario` por criterio de aceptación de la historia, con su id `[US-<n>] CA<k>` en el título (el test lo reutiliza en su nombre).
+   - **Simetría `DEBE` ↔ `Scenario`**: cada `DEBE` en un `Requirement` debe estar cubierto por al menos un `THEN`; no dejes campos o reglas de la épica como `DEBE` sin escenario (proponlos al DEV en el resumen para ampliar el `CA`, o decláralos fuera de alcance de la historia; nombres y tipos de interfaz van en `design.md`).
+   - **Escenarios negativos verificables en TDD rojo**: si un `THEN` puede pasar antes de existir código (p. ej. `404` sin cuerpo en una ruta nueva), especifica un `{ code, message }` de la épica o añade una comprobación de control en el mismo escenario (p. ej. `200` sobre un recurso válido en la misma ruta).
    - Incluye casos de error: HTTP `409`/`422` con `{ code, message }` y los **códigos exactos de la épica**.
    - Reglas expresadas de forma que se puedan implementar como funciones puras con `now` inyectado; horas en `Europe/Madrid`; importes en céntimos enteros.
    - Valores concretos (umbrales, plazos, códigos); sin adjetivos vagos.
@@ -65,6 +67,7 @@ Crea la spec de una capacidad nueva como **delta** dentro de un change de OpenSp
 6. **Validar**
    - `openspec validate "<nombre>"` y corrige hasta que pase.
    - Revisa la trazabilidad: cada criterio de la historia ↔ al menos un escenario; ningún escenario huérfano; todo nombre del design se usa en algún escenario y todo escenario tiene sus nombres y datos en el design.
+   - Comprueba que ningún `Requirement` o `Scenario` activo contiene referencias a `"pregunta abierta"` o `"sin especificar"` (las dudas sin resolver deben quedar marcadas como `BLOQUEADO`).
 
 7. **Dudas**
    - Lo ambiguo no se supone: añade al final `## Preguntas abiertas` en la spec, marca los escenarios afectados como **BLOQUEADO** y devuélvelas al DEV.

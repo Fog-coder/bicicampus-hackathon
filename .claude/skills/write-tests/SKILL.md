@@ -16,7 +16,7 @@ La spec aprobada es la única fuente de verdad. Cada escenario `#### Scenario:` 
 
 ## Nombres
 
-Usa literalmente los de la spec: endpoints, funciones, campos y códigos de error. Falta un nombre, un dato concreto o un `THEN` verificable → para y devuelve `BLOQUEADO: CA<m> <qué falta>`. Si hay un solo `BLOQUEADO`, no escribas ningún fichero.
+Usa literalmente los de la spec y del `design.md` (sección `Interfaz y datos de prueba`): endpoints, funciones, campos, ids de datos y códigos de error. Falta un nombre, un dato concreto o un `THEN` verificable → para y devuelve `BLOQUEADO: CA<m> <qué falta>`. Si hay un solo `BLOQUEADO`, no escribas ningún fichero.
 
 ## De escenario a test
 

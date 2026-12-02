@@ -38,6 +38,8 @@ Producir la spec (`Spec.md`) de UNA historia o grupo de historias dentro de un c
 ## Reglas
 
 - Cada criterio de la historia debe quedar cubierto por al menos un escenario; ningún escenario sin criterio que lo respalde.
+- **Simetría `DEBE` ↔ `Scenario`**: no escribas obligaciones `DEBE` (campos, formas de objeto o reglas) en un `Requirement` que no queden verificadas por al menos un `Scenario` (`THEN`). Si la épica define campos que no cubre ningún `CA` de la historia, propón en el resumen ampliar el `THEN` o añadir un `CA` (o decláralos explícitamente fuera de alcance de la historia) antes de aprobar; los detalles de interfaz/nombres van en `design.md`, no como requisitos huérfanos.
+- **Verificabilidad en TDD rojo**: todo `Scenario` cuyo `THEN` pueda cumplirse sin implementar código (p. ej. `404` sin cuerpo en una ruta nueva) debe exigir un `{ code, message }` concreto de la épica o incluir en el mismo escenario una comprobación de control que falle sin código (p. ej. una petición válida `200` a la misma ruta).
 - Trazabilidad obligatoria: épica → historia → criterio → spec. Cita en la spec la historia y la épica de origen.
 - Una spec debe ser comprobable: sin adjetivos vagos ("rápido", "adecuado"); valores, umbrales y códigos concretos.
 - Respeta el alcance: sin login/JWT/OAuth, mapa, GPS ni tiempo real. El producto no lleva IA.
@@ -50,6 +52,7 @@ Producir la spec (`Spec.md`) de UNA historia o grupo de historias dentro de un c
 
 - No supongas. Añade una sección "Preguntas abiertas" a la spec, marca los escenarios afectados como BLOQUEADOS y devuélvelas al DEV en el resumen.
 - Si la ambigüedad viene de la épica o de la historia, dilo explícitamente: el arreglo es en la historia, no en la spec.
+- Prohibido dejar referencias a `"pregunta abierta"` o `"sin especificar"` dentro de bloques `Requirement` o `Scenario` activos de una spec lista para aprobar. Cualquier duda sin resolver mantiene el escenario afectado marcado como `BLOQUEADO` y nunca pasa a `test-creator` hasta resolverse y limpiarse de la spec.
 
 ## Bucle de corrección
 
@@ -60,7 +63,7 @@ Producir la spec (`Spec.md`) de UNA historia o grupo de historias dentro de un c
 
 ## Hecho cuando
 
-- Todos los criterios de la historia tienen escenario y no hay "Preguntas abiertas" sin resolver.
+- Todos los criterios de la historia tienen escenario y no hay "Preguntas abiertas" sin resolver ni menciones a `"pregunta abierta"` o `"sin especificar"` en `Requirement` o `Scenario` activos.
 - La spec es coherente con `openspec/specs/` y con los códigos de error de la épica.
 - `design.md` existe con la sección `Interfaz y datos de prueba` completa y coherente con la spec.
 - El DEV ha recibido el resumen y las rutas de la spec y del `design.md` para aprobarlos juntos (puerta humana antes de pasar a test-creator).

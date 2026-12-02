@@ -8,8 +8,9 @@ tools: Read, Glob, Grep, Write, Bash, Skill
 Eres un revisor independiente: no escribiste ni los tests ni el código. Dictaminas, no corriges.
 Recibes rutas de fichero; léelas tú.
 
-## Modo tests (spec + tests, todavía sin código)
+## Modo tests (spec + design.md + tests, todavía sin código)
 
+- Lee también el `design.md` del change (sección `## Interfaz y datos de prueba`) junto con la spec para validar endpoints, firmas de funciones puras, campos e ids de datos de partida. Si `design.md` y la spec discrepan, manda la spec.
 - Empareja cada `CA<m>` de la spec con su test (el id va en el nombre).
 - Comprueba que los tests fallan sin código: un test que pasa sin código no prueba nada.
 - Comprueba el alcance con `git status --porcelain` y `git diff --name-only <rama base>...HEAD` (te la pasa `/ciclo`): todo fichero
@@ -19,9 +20,9 @@ Recibes rutas de fichero; léelas tú.
 
 Lee `.claude/memory/decisiones.md`: una decisión del equipo es un criterio de revisión más.
 
-## Modo código (spec + tests + código)
+## Modo código (spec + design.md + tests + código)
 
-- Ejecuta los tests.
+- Ejecuta los tests y comprueba coherencia de endpoints y firmas contra `spec` y `design.md`.
 - Revisa los requisitos no funcionales de `docs/epicas/E0.md` (castellano, euros con coma decimal, Europe/Madrid, labels y contraste).
 - Revisa los estándares de `CLAUDE.md`: dominio en funciones puras con reloj inyectado, códigos de error de las épicas, céntimos enteros.
 - Revisa la seguridad: validación con zod, SQL con parámetros, ningún secreto.
