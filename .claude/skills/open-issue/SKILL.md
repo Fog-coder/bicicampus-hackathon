@@ -11,7 +11,9 @@ Publica una historia como issue. Título: `[US-<n>] <verbo + objeto>`, p. ej. `[
 
 ## 2. Si no existe: crear
 
-Escribe el cuerpo en un fichero temporal y ejecuta:
+Lee la historia con Read y escribe el cuerpo COMPLETO en un fichero temporal con un heredoc entrecomillado
+(`cat > <tmp> <<'EOF' … EOF`), copiando el texto tal cual. **No extraigas los criterios con awk, sed ni grep**:
+un fallo de expresión regular publica issues vacíos. Después ejecuta:
 `gh issue create --title "[US-<n>] …" --label historia --assignee "@me" --body-file <tmp>`
 
 `@me` es la persona con la sesión de `gh` activa, es decir, quien lanzó el ciclo.
@@ -26,7 +28,13 @@ Parte de la épica <ID>
 <Gherkin copiado tal cual>
 ```
 
-## 3. Si existe (modo CR): comentar
+## 3. Comprobar lo publicado
+
+Tras cada `create` (o `edit`), ejecuta `gh issue view <n> --json body -q .body` y comprueba que el cuerpo
+contiene TODOS los `CA<m>` de esa historia y la línea `Parte de la épica <ID>`.
+Si falta algo, corrige el cuerpo con `gh issue edit <n> --body-file <tmp>` y vuelve a comprobar (máx. 2 veces).
+
+## 4. Si existe (modo CR): comentar
 
 `gh issue comment <n> --body-file <tmp>` con qué cambia y `Afectada por CRn`.
 
@@ -34,7 +42,10 @@ Parte de la épica <ID>
 
 - Si falta la label: `gh label create historia`.
 - Usa siempre `--body-file`, nunca el cuerpo en línea, para evitar problemas de comillas.
-- Nunca: cerrar, borrar o editar issues de otros. Al comentar (modo CR) no cambies el asignado.
+- Si cualquier comando falla, PARA y avisa con el error. No sigas publicando el resto.
+- `gh issue edit` solo para corregir el cuerpo de un issue que acabas de crear en esta misma ejecución,
+  o de uno de historia asignado a `@me` cuyo cuerpo no tiene sus `CA<m>`. Nunca cambies título, label ni asignado.
+- Nunca: cerrar, borrar ni editar issues de otros. Al comentar (modo CR) no cambies el asignado.
 
 ## Devuelve
 
