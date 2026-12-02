@@ -7,7 +7,12 @@ Vas a orquestar el ciclo completo de $ARGUMENTS siguiendo el workflow SDD del pr
 El mapa del sistema está en `docs/evidencias/sistema-agentes.md`: este comando lo implementa.
 No implementes nada tú: delega en los subagentes y pásales RUTAS de fichero, nunca el contenido.
 
-**Rama base:** `develop` si existe en el remoto (`git ls-remote --heads origin develop`); si no, `main`.
+**Rama base**, la primera que exista en el remoto (`git ls-remote --heads origin`):
+1. La rama de la épica o del CR: empieza por el id en minúsculas y un guion (`e1-…`, `cr1-…`). Las historias
+   se fusionan en ella y la épica entera pasa a `develop` o `main` al terminar.
+2. `develop`.
+3. `main`.
+Pásale siempre la rama base a code-reviewer en (7): la necesita `open-pr`.
 `develop` solo existe mientras GitHub Actions no funciona: integra el trabajo hasta que se pueda pasar a `main` con el CI.
 
 Cada bucle de corrección tiene un máximo de 2 vueltas. Si se supera, PARA y pide ayuda a una persona.

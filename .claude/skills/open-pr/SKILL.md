@@ -5,8 +5,8 @@ description: Abre la PR de una historia aprobada por code-reviewer.
 
 Abre la PR de una historia que `code-reviewer` ya aprobó. `main` siempre en verde.
 
-Rama base: `develop` si existe en el remoto (`git ls-remote --heads origin develop`); si no, `main`.
-Si es `develop` no hay CI: ejecuta antes `npm ci`, `npm run build` y `npm test` desde la raíz y pon el resultado en el cuerpo de la PR.
+Rama base: la que te pase el orquestador (puede ser la rama de la épica, p. ej. `e1-estaciones-flota`). Si no te pasa ninguna: `develop` si existe en el remoto; si no, `main`.
+Si no es `main` no hay CI: ejecuta antes `npm ci`, `npm run build` y `npm test` desde la raíz y pon el resultado en el cuerpo de la PR.
 
 ## Antes de empezar
 
