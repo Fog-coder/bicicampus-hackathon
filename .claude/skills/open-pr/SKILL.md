@@ -16,6 +16,8 @@ Si no es `main` no hay CI: ejecuta antes `npm ci`, `npm run build` y `npm test` 
 
 ## Pasos
 
+0. Escribe con Write el cuerpo de la PR en `docs/trabajo/pr-US-<n>.md` (contenido abajo). Así entra en el commit del paso 1 como evidencia.
+
 1. Commit del trabajo de la historia (nadie más lo hace):
    `git add openspec/changes/<change> apps/ docs/trabajo/` y
    `git commit -m "feat(us-<n>): <título de la historia>"`. Sin línea Co-Authored-By.
@@ -26,7 +28,8 @@ Si no es `main` no hay CI: ejecuta antes `npm ci`, `npm run build` y `npm test` 
    Si el archivado falla, para y avisa: no abras la PR.
 3. `git push -u origin <rama>`. Pide confirmación; nunca `--force`.
 4. Escribe el cuerpo en un fichero temporal y ejecuta:
-   `gh pr create --base <rama base> --title "[US-<n>] …" --body-file <tmp>`
+   `gh pr create --base <rama base> --title "[US-<n>] …" --body-file docs/trabajo/pr-US-<n>.md`
+   (escribe antes ese fichero con Write; nada de heredocs ni `mktemp`, piden permiso)
 
 Cuerpo:
 - `Closes #<issue>`
