@@ -31,6 +31,8 @@ flowchart LR
 
     subgraph IMPL["Implementación y calidad"]
         H2 -- APPROVED --> TC["test-creator<br/>Sonnet"]
+        g6[["write-tests.skill"]] -.-> TC
+        TC -- "BLOQUEADO: spec ambigua" --> SPC
         TC --> TF[/"test file"/]
         TF --> TR["code-reviewer (tests)<br/>Sonnet"]
         TR -- "tests do not match the spec" --> TC
@@ -53,7 +55,7 @@ flowchart LR
 | story-creator | Requisitos | Sonnet | `docs/epicas/<id>.md` | `docs/trabajo/historias-<id>.md` con historias y criterios Gherkin | `redact-gherkin.skill` | **DEV aprueba las historias**; si no, vuelve a story-creator |
 | story-publisher | Requisitos | Haiku | historias aprobadas | issues de historia en GitHub | `open-issue.skill` | — (solo publica lo ya aprobado) |
 | spec-creator | Spec | Sonnet | issue de la historia | `docs/specs/<épica>-<id-historia>.md` | `create-spec.skill`, `modify-spec.skill` | **DEV aprueba la spec**; si no, vuelve a spec-creator |
-| test-creator | Calidad | Sonnet | `Spec.md` aprobada | fichero de tests (un test por criterio) | — | — |
+| test-creator | Calidad | Sonnet | `Spec.md` aprobada (y, en corrección, hallazgos en `docs/trabajos/revisiones/`) | fichero de tests en `apps/api/test/` (un test por criterio) o `BLOQUEADO` si la spec es ambigua | `write-tests.skill`; Read, Grep, Glob, Write, Edit (sin Bash) | — |
 | code-writer | Implementación | Haiku | fichero de tests (y la spec) | ficheros de código | — | — |
 | code-reviewer (tests) | Calidad | Sonnet | spec y tests, antes de que exista código | tests OK → code-writer · los tests no reflejan la spec → test-creator · spec incorrecta o ambigua → spec-creator | — | — (revisor independiente) |
 | code-reviewer (código) | Calidad | Sonnet | spec, tests ya validados y código | APPROVED → abre la PR · Reject code → code-writer · spec incorrecta o ambigua → spec-creator | `open-pr.skill` | — (revisor independiente); la PR la fusiona una persona |
