@@ -1,0 +1,26 @@
+# Decisiones
+
+Formato: `- AAAA-MM-DD · <decisión> — <motivo> (<enlace>)`
+
+## Arquitectura
+
+- 2026-12-02 · La base técnica (monorepo, `createApp`, errores, tests de humo) se hace como change de OpenSpec `bootstrap-monorepo`, sin `/ciclo` — no sale de ninguna historia (`openspec/changes/archive/2026-12-02-bootstrap-monorepo/`)
+- 2026-12-02 · La app se crea con `createApp(db, now)`: base y reloj inyectados; los tests usan `openDb(':memory:')`, `seed(db)` y un reloj fijo — las épicas fijan la hora y el estado semilla en sus escenarios (PR #23)
+- 2026-12-02 · Cada historia monta su router en `createApp` con `app.use('/api', xRouter(db, now))`; la hora sale siempre de `now()` — así los tests controlan el tiempo (skill `implement-api`)
+- 2026-12-02 · Datos semilla en `seed(db)`, idempotente (`INSERT OR IGNORE`); tablas con `CREATE TABLE IF NOT EXISTS`, sin migraciones — proyecto de 3 días con datos de demo (`openspec/specs/api-base/`)
+- 2026-12-02 · Validación de entrada sin código definido en la épica → 422 `VALIDATION_ERROR` — si la épica fija otro, manda la épica (design de `bootstrap-monorepo`)
+
+## Proceso SDD
+
+- 2026-12-02 · Specs en OpenSpec, un change por historia (`openspec/changes/us-<n>-<slug>/`), archivado en la rama de la historia antes de abrir la PR — así `openspec/specs/` se actualiza al fusionar (skill `open-pr`)
+- 2026-12-02 · code-reviewer revisa los tests contra la spec antes de que exista código — evita tests y código mal de la misma forma con todo en verde (`docs/evidencias/sistema-agentes.md`)
+- 2026-12-02 · Los hallazgos de revisión viajan como fichero en `docs/trabajo/revisiones/` — no cargan el contexto del orquestador y dejan las vueltas contadas
+- 2026-12-02 · Un CR lo lanza una sola persona con `/ciclo CRn`; las specs que modifican una historia las aprueba quien la hizo — una medición de coste y una sección de evidencia por CR
+
+## Modelos
+
+- 2026-12-02 · code-reviewer pasa de Sonnet a Haiku — ahorro de presupuesto; la revisión es acotada y la spec y los tests ya están aprobados o revisados (PR de `fix/publicar-historias`)
+
+## Git
+
+- 2026-12-02 · Rama `develop` como base temporal mientras GitHub Actions no funciona; `/ciclo` y `open-pr` la usan si existe — hay que pasarla a `main` con CI en cuanto vuelva y borrarla

@@ -10,6 +10,7 @@ Escribes el código mínimo para que pasen los tests ya revisados, sin tocar los
 ## Entrada y salida
 
 - Entrada: las rutas de la spec y de los tests.
+- Lee también `.claude/memory/glosario.md`: usa los nombres de tabla y endpoint que ya existen.
 - Salida: el código que hace pasar esos tests.
 
 ## Estándares

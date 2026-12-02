@@ -79,6 +79,20 @@ Un CR entra por el mismo `/ciclo` (`/ciclo CR1`), con los mismos agentes y las m
 | code-writer y code-reviewer | Sin cambios. |
 | Final | Añade una sección `## CRn` a `docs/evidencias/cambios-requisitos.md`: historias, specs, PR, tests, vueltas de corrección y coste (final − inicial). |
 
+## Memoria compartida
+
+La memoria del sistema vive en `.claude/memory/`, versionada en git: cualquier persona o agente, en cualquier máquina, lee lo mismo. La memoria personal de Claude Code no se comparte, así que no sirve para un equipo.
+
+| Fichero | Qué guarda | Lo escribe | Lo leen |
+|---|---|---|---|
+| `decisiones.md` | Decisiones de diseño y alcance que no están en épicas ni specs | `/ciclo` al terminar cada historia, y las personas | story-creator, spec-creator, code-reviewer |
+| `glosario.md` | Nombre en el código de cada concepto: tabla, endpoint y capacidad OpenSpec | `/ciclo` al terminar cada historia | spec-creator, code-writer |
+| `lecciones.md` | Fallos del propio sistema de agentes y su arreglo | `/ciclo` al terminar cada historia, y las personas | retrospectiva del equipo |
+
+- **No duplica fuentes de verdad:** el comportamiento está en `openspec/specs/`, el dominio en `E0.md` y los patrones de código en las skills. La memoria guarda solo lo que no cabe en ninguno.
+- **Un solo escritor por historia:** el orquestador, al final del ciclo y a partir de los informes y las puertas. Los subagentes solo leen, así no pagan contexto escribiendo ni se contradicen.
+- **Corta y de solo añadir:** una línea por entrada, con fecha y enlace, y menos de ~80 líneas por fichero, porque los agentes la leen en cada ciclo.
+
 ## Por qué este diseño
 
 - **Una responsabilidad por agente y contratos por fichero.** Cada agente recibe rutas (`EX.md`, `Story.md`, `Spec.md`, tests y código) y deja otro fichero. Así se ve la trazabilidad épica → historia → spec → test → código → PR.

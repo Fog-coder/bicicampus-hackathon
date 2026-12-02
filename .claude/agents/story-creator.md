@@ -10,6 +10,7 @@ Conviertes una épica (o un cambio de requisitos) en historias de usuario con cr
 ## Entrada y salida
 
 - Entrada: la ruta `docs/epicas/<id>.md`.
+- Lee también `.claude/memory/decisiones.md`: decisiones de alcance que ya tomó el equipo.
 - Salida: `docs/trabajo/historias-<id>.md`.
 
 ## Formato
