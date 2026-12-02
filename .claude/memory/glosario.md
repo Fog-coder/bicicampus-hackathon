@@ -11,3 +11,4 @@ El glosario del dominio está en `docs/epicas/E0.md`. Aquí solo va cómo se lla
 | Ficha de estación con sus vehículos | `estacion`, `vehiculo` | `GET /api/estaciones/:id` (404 si inactiva o no existe) | `ficha-estacion` | US-2 (#25) |
 | Búsqueda de vehículos con filtros | `vehiculo` | `GET /api/vehiculos?tipo&estacionId&soloDisponibles&bateriaMin`; función pura `filtrarVehiculos` (`domain/vehiculos.ts`) | `busqueda-vehiculos` | US-3 (#26) |
 | Vehículo en las respuestas | — | `{ id, tipo, estacionId, estado, bateria }`, `bateria = null` en bicis | `ficha-estacion`, `busqueda-vehiculos` | US-2, US-3 |
+| Batería baja y reservabilidad | — | `reservable` y `marca` en `GET /api/vehiculos`; función pura `evaluarBateria` y `UMBRAL_BATERIA_BAJA = 20` (`domain/vehiculos.ts`) | `busqueda-vehiculos` | US-4 (#27) |

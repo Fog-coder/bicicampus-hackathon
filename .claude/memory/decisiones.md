@@ -23,6 +23,9 @@ Formato: `- AAAA-MM-DD · <decisión> — <motivo> (<enlace>)`
 - 2026-12-02 · Parámetros de búsqueda inválidos → 422 `VALIDATION_ERROR` — E1 no define código (PR #33)
 - 2026-12-02 · R6 (`reservable`, marca "batería baja") se añade en US-4 con `modify-spec` sobre `busqueda-vehiculos`; los tests de vehículos comparan con `toMatchObject` para que añadir campos no los rompa (PR #33)
 - 2026-12-02 · Si un escenario necesita datos que la semilla no tiene, el test inserta filas extra descritas en el design (p. ej. B-901 en la estación inactiva ST-09) — sin ellas el test pasaría sin código (PR #33)
+- 2026-12-02 · Vehículo con batería < 20: `reservable = false`, `marca = "batería baja"`; bicis `reservable = true`, `marca = null`. `reservable` es literal de E1 R6, `marca` es nuestra — puerta 2 de US-4
+- 2026-12-02 · `reservable` solo depende de la batería; E2 lo ampliará con el estado (AVERIADO, RESERVADO, EN_USO) con `modify-spec` — R6 solo habla de batería (puerta 2 de US-4)
+- 2026-12-02 · La ficha de estación no muestra `reservable` ni `marca` en E1 — ningún CA de US-4 lo pide (puerta 2 de US-4)
 
 ## Modelos
 

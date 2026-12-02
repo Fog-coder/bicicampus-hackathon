@@ -11,7 +11,7 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 
 | Épica | Historias | Coste $ | $ por historia |
 |---|---|---|---|
-| E1 | 3 de 4 | 4,41 | 1,47 |
+| E1 | 4 de 4 | 5,85 | 1,46 |
 | infra | — | 1,00 | — |
 
 ## Historias
@@ -23,3 +23,4 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 | infra | entre US-1 y US-2 | Ballenarcas | 2026-12-02 | 2,12 | 2,62 | 0,50 | — | — | conversación en la sesión del ciclo fuera de `/ciclo` |
 | E1 | US-2 Ficha de estación | Ballenarcas | 2026-12-02 | 2,62 | 4,11 | 1,49 | 2/1/0 | #31 | aprox.: el fin se midió después de fusionar |
 | E1 | US-3 Buscar vehículos | Ballenarcas | 2026-12-02 | 4,11 | 5,41 | 1,30 | 1/1/0 | #33 | aprox.: anotada a mano; el inicio es el fin de US-2 e incluye la conversación entre ambas |
+| E1 | US-4 Batería baja | Ballenarcas | 2026-12-02 | 5,41 | 6,85 | 1,44 | 1/0/0 | (esta PR) | primera historia medida por `/ciclo` desde el inicio; la vuelta de spec fue para decidir preguntas abiertas |
