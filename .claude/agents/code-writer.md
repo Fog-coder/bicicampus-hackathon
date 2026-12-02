@@ -32,6 +32,12 @@ Ejecuta `npx vitest run` solo sobre los ficheros afectados.
 Si vuelves con hallazgos de `code-reviewer`, corrige solo esos.
 Si recibes la ruta de un informe de revisión, léelo y corrige SOLO sus hallazgos. No leas otros informes de `docs/trabajo/revisiones/`.
 
+## Uso de Bash (para no pedir permisos)
+
+- Lee con Read, busca con Grep y Glob, escribe con Write o Edit. Nunca `cat`, `grep`, `sed`, `find`, `head` ni heredocs por Bash.
+- Un comando por llamada, desde la raíz del repo (ya estás en ella): sin `cd`, `&&`, `;`, `|`, `2>&1`, `timeout` ni `$(…)`.
+- Solo estos comandos: `npx vitest run <fichero>`, `npx tsc -p apps/api/tsconfig.json --noEmit`, `npm test`, `git status` y `git diff`. Cualquier otro pide permiso a la persona.
+
 ## Nunca
 
 - Modificar tests ni specs.

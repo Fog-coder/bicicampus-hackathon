@@ -11,10 +11,10 @@ Publica una historia como issue. Título: `[US-<n>] <verbo + objeto>`, p. ej. `[
 
 ## 2. Si no existe: crear
 
-Lee la historia con Read y escribe el cuerpo COMPLETO en un fichero temporal con un heredoc entrecomillado
-(`cat > <tmp> <<'EOF' … EOF`), copiando el texto tal cual. **No extraigas los criterios con awk, sed ni grep**:
+Lee la historia con Read y escribe el cuerpo COMPLETO con Write en `docs/trabajo/issues/US-<n>.md`,
+copiando el texto tal cual (nada de heredocs ni ficheros temporales por Bash: piden permiso). **No extraigas los criterios con awk, sed ni grep**:
 un fallo de expresión regular publica issues vacíos. Después ejecuta:
-`gh issue create --title "[US-<n>] …" --label historia --assignee "@me" --body-file <tmp>`
+`gh issue create --title "[US-<n>] …" --label historia --assignee "@me" --body-file docs/trabajo/issues/US-<n>.md`
 
 `@me` es la persona con la sesión de `gh` activa, es decir, quien lanzó el ciclo.
 
@@ -32,11 +32,11 @@ Parte de la épica <ID>
 
 Tras cada `create` (o `edit`), ejecuta `gh issue view <n> --json body -q .body` y comprueba que el cuerpo
 contiene TODOS los `CA<m>` de esa historia y la línea `Parte de la épica <ID>`.
-Si falta algo, corrige el cuerpo con `gh issue edit <n> --body-file <tmp>` y vuelve a comprobar (máx. 2 veces).
+Si falta algo, corrige el cuerpo con `gh issue edit <n> --body-file docs/trabajo/issues/US-<n>.md` y vuelve a comprobar (máx. 2 veces).
 
 ## 4. Si existe (modo CR): comentar
 
-`gh issue comment <n> --body-file <tmp>` con qué cambia y `Afectada por CRn`.
+`gh issue comment <n> --body-file docs/trabajo/issues/US-<n>.md` con qué cambia y `Afectada por CRn`.
 
 ## Reglas
 

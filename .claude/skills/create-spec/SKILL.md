@@ -27,7 +27,7 @@ Crea la spec de una capacidad nueva como **delta** dentro de un change de OpenSp
 3. **Preparar el change**
    - `openspec list --json`; si `"root": null`, para y avisa (no ejecutes `openspec init`).
    - Nombre en kebab-case ligado a la historia (p. ej. `us-7-reportar-incidencia`). Si ya existe el change, pregunta si continuarlo.
-   - `openspec new change "<nombre>"`, luego `openspec status --change "<nombre>" --json`.
+   - el change escribiendo con Write `openspec/changes/<nombre>/.openspec.yaml` (`schema: spec-driven`, `created: <AAAA-MM-DD>`; `openspec new change` pide permiso), luego `openspec status --change "<nombre>" --json`.
    - Para cada artefacto necesario para `specs` (p. ej. `proposal`), obtén `openspec instructions <id> --change "<nombre>" --json`, sigue su `template` y `rules` (son restricciones tuyas, no las copies al fichero) y escríbelo en `resolvedOutputPath`. El `design` lo escribes en el paso 5, junto a la spec. **No crees `tasks`**: es posterior a la aprobación.
 
 4. **Redactar la spec**
@@ -61,10 +61,11 @@ Crea la spec de una capacidad nueva como **delta** dentro de un change de OpenSp
    - Sección obligatoria **`## Interfaz y datos de prueba`**, de donde `test-creator` saca los nombres:
      - **Endpoints**: método, ruta bajo `/api`, cuerpo de entrada y de respuesta.
      - **Funciones puras** de `apps/api/src/domain/`: fichero, nombre y firma (con `now: Date`).
-     - **Datos de partida**: ids concretos de las filas sembradas (usuarios, vehículos, estaciones…) que usa cada escenario (sobre el estado semilla de `seed(db)`) y la hora fija del reloj de cada escenario, con su desfase de Madrid. Cómo montar la app lo dice la skill `write-tests`: no lo repitas.
+     - **Datos de partida**: ids concretos de las filas sembradas (usuarios, vehículos, estaciones…) que usa cada escenario (sobre el estado semilla de `seed(db)`); si un escenario necesita datos que la semilla no tiene, las filas extra exactas (tabla y valores) que el test inserta, o los argumentos de la función pura, y la hora fija del reloj de cada escenario, con su desfase de Madrid. Cómo montar la app lo dice la skill `write-tests`: no lo repitas.
    - El design no añade ni cambia comportamiento: todo lo que dice debe poder trazarse a un escenario de la spec. Si necesitas decidir algo que la spec no dice, no lo decidas: va a `## Preguntas abiertas`.
 
 6. **Validar**
+   - Pasa la autorrevisión del agente `spec-creator` (sección «Antes de entregar»): cada `Entonces` falla sin código, los datos se pueden construir, todo tiene nombre, los resultados son exactos, no hay texto huérfano y cada error tiene su `code`.
    - `openspec validate "<nombre>"` y corrige hasta que pase.
    - Revisa la trazabilidad: cada criterio de la historia ↔ al menos un escenario; ningún escenario huérfano; todo nombre del design se usa en algún escenario y todo escenario tiene sus nombres y datos en el design.
    - Comprueba que ningún `Requirement` o `Scenario` activo contiene referencias a `"pregunta abierta"` o `"sin especificar"` (las dudas sin resolver deben quedar marcadas como `BLOQUEADO`).

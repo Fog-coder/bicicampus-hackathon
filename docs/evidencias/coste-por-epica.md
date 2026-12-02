@@ -1,0 +1,24 @@
+# Coste por épica
+
+Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, paso 3). El coste sale por diferencia del `Total` de `node .claude/hooks/budget.js report` antes y después de la historia.
+
+**Cómo leer las cifras:**
+- `budget.js` mide **toda la máquina**, no solo el ciclo. Si mientras corre `/ciclo` hay otra sesión de Claude activa, su gasto se suma a la historia: las cifras son una cota superior.
+- Solo cuenta las sesiones que pasan por la statusline del CLI. Las sesiones de la app de escritorio, donde se diseñaron los agentes, no aparecen aquí: su coste hay que mirarlo en la propia app.
+- Vueltas = correcciones en cada bucle: spec (rechazos humanos + specs marcadas como ambiguas), revisión de tests y revisión de código.
+
+## Totales por épica
+
+| Épica | Historias | Coste $ | $ por historia |
+|---|---|---|---|
+| E1 | 2 de 4 | 3,11 | 1,56 |
+| infra | — | 1,00 | — |
+
+## Historias
+
+| Épica | Historia | Persona | Fecha | Inicio $ | Fin $ | Coste $ | Vueltas spec/tests/código | PR | Notas |
+|---|---|---|---|---|---|---|---|---|---|
+| infra | antes de `/ciclo` | Ballenarcas | 2026-12-02 | 0,00 | 0,50 | 0,50 | — | — | crear agentes y skills en la sesión del ciclo |
+| E1 | US-1 Listar estaciones | Ballenarcas | 2026-12-02 | 0,50 | 2,12 | 1,62 | 1/0/0 | #29 | aprox.: el inicio es de las 17:14, antes de lanzar `/ciclo`; code-reviewer en Sonnet |
+| infra | entre US-1 y US-2 | Ballenarcas | 2026-12-02 | 2,12 | 2,62 | 0,50 | — | — | conversación en la sesión del ciclo fuera de `/ciclo` |
+| E1 | US-2 Ficha de estación | Ballenarcas | 2026-12-02 | 2,62 | 4,11 | 1,49 | 2/1/0 | #31 | aprox.: el fin se midió después de fusionar |
