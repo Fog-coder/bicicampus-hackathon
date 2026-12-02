@@ -9,7 +9,9 @@ Cambia el comportamiento de una capacidad existente expresándolo como **delta**
 **Límite**: solo planificación. No toques código, tests, `docs/epicas/`, `.claude/settings.json`, hooks, workflows ni `.git/**`. No publiques issues ni hagas commit/push. La spec manda sobre el código: si discrepan, se corrige la spec y luego el código (otro agente).
 
 ## Entrada
+
 Una de estas, más la ruta de la spec afectada:
+
 - **CR**: `docs/epicas/CR<n>.md` y las historias nuevas/cambiadas derivadas.
 - **Rechazo del DEV** (NOT APPROVED): sus comentarios.
 - **Spec errónea o ambigua** (de test-creator / code-reviewer): el punto exacto señalado.
@@ -33,20 +35,28 @@ Una de estas, más la ruta de la spec afectada:
 
    ```markdown
    ## MODIFIED Requirements
+
    ### Requirement: <nombre EXACTO del requisito existente>
+
    El sistema DEBE <comportamiento completo y actualizado>. (Origen: <ÉPICA/CR>, [US-<n>])
 
    #### Scenario: [US-<n>] CA<k> <qué se comprueba>
+
    - **Dado** … **Cuando** … **Entonces** …
 
    ## ADDED Requirements
+
    ### Requirement: <nuevo>
+
    …
 
    ## REMOVED Requirements
+
    ### Requirement: <nombre exacto>
+
    **Motivo**: <por qué>. **Migración**: <qué lo sustituye, si aplica>.
    ```
+
    - En `MODIFIED` copia el requisito completo y edítalo; el nombre debe coincidir exactamente con el de la spec principal. Incluye **todos** sus escenarios vigentes, no solo el cambiado.
    - Mantén las convenciones: id `[US-<n>] CA<k>` en cada escenario, códigos de error exactos de la épica/CR con `{ code, message }`, funciones puras con `now` inyectado, `Europe/Madrid`, céntimos enteros, sin login/mapa/GPS/tiempo real.
    - Cambia solo lo necesario; no reformules requisitos que no se ven afectados.
@@ -59,7 +69,9 @@ Una de estas, más la ruta de la spec afectada:
    - Lo ambiguo no se supone: añade `## Preguntas abiertas`, marca los escenarios afectados como **BLOQUEADO** y devuélvelas al DEV. Si la ambigüedad nace en la épica o la historia, dilo: el arreglo es allí.
 
 ## Bucle de corrección
+
 Máximo 2–3 vueltas por bucle. Si no converge, escala al DEV con las dudas pendientes en lugar de seguir iterando.
 
 ## Salida
+
 Resumen corto: change y spec modificada, tabla de cambios (requisito → ADDED/MODIFIED/REMOVED y motivo), historias existentes afectadas vs nuevas (si es CR), qué comprobará de nuevo test-creator y preguntas abiertas. Termina pidiendo la aprobación del DEV: **no te apruebes a ti mismo**.
