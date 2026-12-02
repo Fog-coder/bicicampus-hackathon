@@ -12,7 +12,9 @@ Publica una historia como issue. Título: `[US-<n>] <verbo + objeto>`, p. ej. `[
 ## 2. Si no existe: crear
 
 Escribe el cuerpo en un fichero temporal y ejecuta:
-`gh issue create --title "[US-<n>] …" --label historia --body-file <tmp>`
+`gh issue create --title "[US-<n>] …" --label historia --assignee "@me" --body-file <tmp>`
+
+`@me` es la persona con la sesión de `gh` activa, es decir, quien lanzó el ciclo.
 
 Cuerpo:
 ```
@@ -32,7 +34,7 @@ Parte de la épica <ID>
 
 - Si falta la label: `gh label create historia`.
 - Usa siempre `--body-file`, nunca el cuerpo en línea, para evitar problemas de comillas.
-- Nunca: cerrar, borrar o editar issues de otros.
+- Nunca: cerrar, borrar o editar issues de otros. Al comentar (modo CR) no cambies el asignado.
 
 ## Devuelve
 
