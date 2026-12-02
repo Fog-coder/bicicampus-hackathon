@@ -26,7 +26,7 @@ Trabaja desde `docs/epicas/$ARGUMENTS.md`. Si no existe, descárgalo con WebFetc
    Deja las historias con sus criterios Gherkin en `docs/trabajo/historias-$ARGUMENTS.md`.
 
    *(modo CR)* Pásale además las rutas de las épicas afectadas (`docs/epicas/E*.md`), de las historias
-   existentes (`docs/trabajo/historias-E*.md`) y de las specs (`docs/specs/`). Cada historia del borrador
+   existentes (`docs/trabajo/historias-E*.md`) y de las specs (`openspec/specs/`). Cada historia del borrador
    debe ir marcada como **nueva** o **modifica US-<n>** (con el issue y la spec que cambia).
 
 2. 🚦 PUERTA HUMANA 1 — historias
@@ -44,7 +44,9 @@ Trabaja desde `docs/epicas/$ARGUMENTS.md`. Si no existe, descárgalo con WebFetc
 ## 2. Por cada historia (issue), en orden
 
 1. Usa el subagente `spec-creator` (Sonnet) con el número del issue.
-   Deja la spec en `docs/specs/<épica>-<id-historia>.md`.
+   La spec se crea con OpenSpec como delta de un change, en
+   `openspec/changes/<change>/specs/<capacidad>/spec.md`. Pide al agente la ruta exacta y úsala
+   en los pasos siguientes.
    - Historia nueva → skill `create-spec`.
    - *(modo CR)* Historia que modifica US-<n> → skill `modify-spec` sobre la spec existente
      (no crees otra), indicando qué cambia y por qué CR.
@@ -60,7 +62,9 @@ Trabaja desde `docs/epicas/$ARGUMENTS.md`. Si no existe, descárgalo con WebFetc
 4. Usa el subagente `test-creator` (Sonnet) con la ruta de la spec aprobada.
    Escribe los ficheros de test (un test por criterio, `[US-<n>] CA<m>` en el nombre) y devuelve sus rutas.
    *(modo CR)* Ajusta los tests de los criterios que cambian y añade los nuevos; no borres tests de
-   criterios que siguen vigentes.
+   criterios que siguen vigentes. Pásale también las rutas de los tests existentes y de `docs/epicas/$ARGUMENTS.md`.
+   Los tests de criterios eliminados o invalidados los marca como obsoletos (`OBSOLETOS` en su respuesta)
+   y los retira; anótalos para `docs/evidencias/cambios-requisitos.md`.
 
 5. Usa el subagente `code-reviewer` (Sonnet) solo con las rutas de la spec y de los tests: todavía no hay código.
    Empareja cada criterio de la spec con su test por el id `CA<m>` y comprueba que los tests fallan antes de
