@@ -12,7 +12,8 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 | Épica | Historias | Coste $ | $ por historia |
 |---|---|---|---|
 | E1 | 5 de 5 | 7,01 | 1,40 |
-| infra | — | 1,00 | — |
+| infra | — | 1,47 | — |
+| **Total** | | **8,48** | coincide con `budget.js report` |
 
 ## Historias
 
@@ -23,5 +24,7 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 | infra | entre US-1 y US-2 | Ballenarcas | 2026-12-02 | 2,12 | 2,62 | 0,50 | — | — | conversación en la sesión del ciclo fuera de `/ciclo` |
 | E1 | US-2 Ficha de estación | Ballenarcas | 2026-12-02 | 2,62 | 4,11 | 1,49 | 2/1/0 | #31 | aprox.: el fin se midió después de fusionar |
 | E1 | US-3 Buscar vehículos | Ballenarcas | 2026-12-02 | 4,11 | 5,41 | 1,30 | 1/1/0 | #33 | aprox.: anotada a mano; el inicio es el fin de US-2 e incluye la conversación entre ambas |
-| E1 | US-4 Batería baja | Ballenarcas | 2026-12-02 | 5,41 | 6,85 | 1,44 | 1/0/0 | (esta PR) | primera historia medida por `/ciclo` desde el inicio; la vuelta de spec fue para decidir preguntas abiertas |
+| E1 | US-4 Batería baja | Ballenarcas | 2026-12-02 | 5,41 | 6,85 | 1,44 | 1/0/0 | #34 | primera historia medida por `/ciclo` desde el inicio; la vuelta de spec fue para decidir preguntas abiertas |
+| infra | entre US-4 y US-5 | Ballenarcas | 2026-12-02 | 6,85 | 7,20 | 0,35 | — | — | sin medir en su momento; incluye ~0,27 del paso de historias de US-5 |
 | E1 | US-5 Pantalla de estaciones y vehículos | Ballenarcas | 2026-12-02 | 7,20 | 8,36 | 1,16 | 1/1/1 | #39 | solo UI; el inicio se midió tras publicar el issue (el paso de historias, ~0,27, no está incluido); vuelta de spec = CA10 pedido en la puerta 2; tests = error de tipos del build; código = color del semáforo |
+| infra | después de US-5 | Ballenarcas | 2026-12-02 | 8,36 | 8,48 | 0,12 | — | — | sin medir en su momento; memoria y PR de US-5 |
