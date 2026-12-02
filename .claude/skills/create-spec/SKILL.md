@@ -62,6 +62,10 @@ Crea la spec de una capacidad nueva como **delta** dentro de un change de OpenSp
      - **Endpoints**: método, ruta bajo `/api`, cuerpo de entrada y de respuesta.
      - **Funciones puras** de `apps/api/src/domain/`: fichero, nombre y firma (con `now: Date`).
      - **Datos de partida**: ids concretos de las filas sembradas (usuarios, vehículos, estaciones…) que usa cada escenario (sobre el estado semilla de `seed(db)`); si un escenario necesita datos que la semilla no tiene, las filas extra exactas (tabla y valores) que el test inserta, o los argumentos de la función pura, y la hora fija del reloj de cada escenario, con su desfase de Madrid. Cómo montar la app lo dice la skill `write-tests`: no lo repitas.
+   - **Si la historia incluye UI**, la misma sección especifica además:
+     - **Componentes/rutas de vista** en `apps/web/src/` (qué componente se renderiza; por defecto `<App />`).
+     - **Elementos visibles y accesibles** que comprobarán los tests: labels exactos, botones/roles, textos clave, formato de euros con coma decimal (`250` → `2,50 €`) y cómo se muestra cada error de negocio.
+     - **Peticiones `fetch('/api/...')`** y respuestas JSON de ejemplo que mockeará el test de UI, trazadas a las specs de API existentes.
    - El design no añade ni cambia comportamiento: todo lo que dice debe poder trazarse a un escenario de la spec. Si necesitas decidir algo que la spec no dice, no lo decidas: va a `## Preguntas abiertas`.
 
 6. **Validar**

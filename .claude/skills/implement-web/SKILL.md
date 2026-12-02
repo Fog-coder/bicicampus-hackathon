@@ -1,0 +1,96 @@
+---
+name: implement-web
+description: Patrones de código del proyecto para implementar una historia de UI contra tests ya escritos con @testing-library/react. Úsala siempre antes de escribir código en apps/web/src.
+---
+
+# Implementar la UI
+
+Hermana de `implement-api`. Los tests están en `apps/web/src/test/<épica>-us-<n>.test.tsx` (Vitest + `jsdom` + `@testing-library/react`); la spec y el `design.md` dicen qué se renderiza y qué peticiones se hacen.
+
+## 1. Dónde va cada cosa
+
+- `apps/web/src/App.tsx`: componente raíz (`<App />`). Los tests renderizan lo que diga `## Interfaz y datos de prueba` del `design.md`; por defecto, `<App />`.
+- `apps/web/src/components/<Tema>.tsx`: componentes de vista que el design nombre.
+- `apps/web/src/api.ts` (o similar): funciones `fetch` tipadas, si hay más de una vista que las use.
+- Nunca en `apps/web/src/test/`: ahí solo escribe `test-creator`.
+
+## 2. Reglas obligatorias (`docs/epicas/E0.md` y `CLAUDE.md`)
+
+- React + TypeScript estricto: sin `any`. Tipa las respuestas JSON con los contratos del `design.md`.
+- Sin librerías nuevas de UI ni CSS externos (un `<style>` o un `.css` propio basta).
+- Textos en castellano.
+- Fuera de alcance: mapa, GPS, tiempo real e IA. Una lista o tabla con cifras basta.
+
+## 3. Datos de la API
+
+Solo `fetch('/api/...')` (el proxy de Vite lo lleva a `:3001`), con los endpoints y contratos de `spec.md` + `design.md`. Estados que se muestran siempre: cargando, vacío y error.
+
+```tsx
+type Estacion = { id: string; nombre: string; docksLibres: number };
+
+const [estaciones, setEstaciones] = useState<Estacion[] | null>(null);
+const [error, setError] = useState<string | null>(null);
+useEffect(() => {
+  fetch('/api/estaciones')
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+    .then((d: Estacion[]) => setEstaciones(d))
+    .catch(() => setError('No se pudieron cargar las estaciones'));
+}, []);
+```
+
+## 4. Usuario de demo
+
+Sin login, JWT ni OAuth. Un `<select>` con `<label>Usuario de demo</label>` y los usuarios semilla de `E0.md`:
+
+| id | nombre | rol |
+|---|---|---|
+| u1 | Laia Ferrer | USUARIO |
+| u2 | Marc Soler | USUARIO |
+| u3 | Nerea Climent | USUARIO |
+| u4 | Pau Gisbert | OPERARIO |
+| u5 | Joan Martí | GESTOR |
+
+Si la API necesita saber quién actúa, usa la cabecera o el campo que fije el `design.md`; no inventes otro.
+
+## 5. Errores de negocio
+
+La API responde 409 o 422 con `{ code, message }`. Muéstralo en un contenedor con `role="alert"`, con el `message` visible y, si el design lo pide, el `code`. No traduzcas ni cambies el `code`: es contrato.
+
+```tsx
+if (!r.ok) {
+  const e = (await r.json()) as { code: string; message: string };
+  setError(`${e.message} (${e.code})`);
+}
+// ...
+{error && <p role="alert">{error}</p>}
+```
+
+## 6. Importes
+
+Llegan en céntimos enteros y se muestran en euros con coma decimal: `250` → `2,50 €`.
+
+```ts
+const euros = (c: number) => `${(c / 100).toFixed(2).replace('.', ',')} €`;
+```
+
+## 7. Accesibilidad y responsive
+
+- Cada control con `<label>` asociado (envolvente o `htmlFor`/`id`).
+- Roles semánticos: `button` para acciones, `heading` (`h1`/`h2`) para títulos, `table` para datos tabulares, `alert` para errores.
+- Contraste suficiente (texto oscuro sobre fondo claro, sin color como única señal).
+- Responsive: `meta viewport` ya está en `index.html`; usa CSS fluido (`max-width`, `flex-wrap`), sin anchos fijos.
+- Los tests buscan por rol, label y texto: usa exactamente los textos del `design.md`.
+
+## 8. Cómo iterar
+
+1. `npx vitest run <fichero de test>`.
+2. Lee el primer fallo y arregla lo mínimo.
+3. Repite hasta 5 veces como máximo. Si sigue fallando, PARA y devuelve el error.
+4. Al terminar: `npx tsc -p apps/web/tsconfig.json --noEmit`.
+
+## 9. Prohibido
+
+- Tocar tests o specs.
+- `any`.
+- Dependencias nuevas.
+- Código que ningún test pide.

@@ -17,6 +17,8 @@ Formato: `- AAAA-MM-DD · <decisión> — <motivo> (<enlace>)`
 - 2026-12-02 · Los hallazgos de revisión viajan como fichero en `docs/trabajo/revisiones/` — no cargan el contexto del orquestador y dejan las vueltas contadas
 - 2026-12-02 · Un CR lo lanza una sola persona con `/ciclo CRn`; las specs que modifican una historia las aprueba quien la hizo — una medición de coste y una sección de evidencia por CR
 
+- 2026-12-02 · La UI se testea con Vitest + `@testing-library/react` en `apps/web/src/test/` y no con Playwright dentro de `/ciclo` — el CI es inmutable (`npm ci`, `build`, `test`) y Playwright exigiría navegadores y workflow nuevo; jsdom con `fetch` mockeado es determinista, rápido y sin coste extra de presupuesto (skills `write-tests` e `implement-web`)
+
 ## Contrato de la API (E1)
 
 - 2026-12-02 · `GET /api/estaciones/:id` responde 404 sin cuerpo para una estación inactiva o inexistente — la épica solo pide 404; el test contrasta con una estación activa por la misma ruta (PR #31)

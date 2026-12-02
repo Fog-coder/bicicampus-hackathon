@@ -64,6 +64,7 @@ Una de estas, más la ruta de la spec afectada:
 
 5. **Redactar `design.md`** (misma pasada, para que el DEV apruebe spec y design juntos)
    - Mismo formato que en `create-spec` (paso 5): sección **`## Interfaz y datos de prueba`** con endpoints, funciones puras con firma y datos de partida. En un CR describe la interfaz nueva o cambiada y los datos de partida de los escenarios `ADDED`/`MODIFIED`; no repitas lo que no cambia.
+   - Si la historia incluye UI, especifica también en esa sección (solo lo nuevo o cambiado): **componentes/rutas de vista** en `apps/web/src/` (por defecto `<App />`), **elementos visibles y accesibles** que comprobarán los tests (labels exactos, botones/roles, textos clave, euros con coma decimal, cómo se muestra cada error de negocio) y **peticiones `fetch('/api/...')`** con respuestas JSON de ejemplo que mockeará el test, trazadas a las specs de API existentes.
    - El design no añade ni cambia comportamiento; lo no resuelto va a `## Preguntas abiertas`.
 
 6. **Validar**
