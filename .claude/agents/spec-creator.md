@@ -33,6 +33,11 @@ Producir la spec (`Spec.md`) de UNA historia o grupo de historias dentro de un c
   - Códigos de error HTTP (`409`/`422`) con `{ code, message }` y nombres del contrato, **exactamente como en la épica**.
   - Reglas de negocio expresadas de forma que quepan en funciones puras con el reloj inyectado (`now`), horas en `Europe/Madrid`, importes en céntimos enteros.
 - `openspec/changes/<change>/design.md` con la sección `## Interfaz y datos de prueba` (endpoints, funciones puras con firma, datos de partida), escrito en la misma pasada que la spec. Es de donde `test-creator` saca los nombres; no puede añadir comportamiento que la spec no tenga.
+- **Historias con UI** (vista web de una épica): la sección `## Interfaz y datos de prueba` del `design.md` especifica además, para que `test-creator` escriba tests `@testing-library/react` en `apps/web/src/test/` sin inventar nada:
+  - **Componentes/rutas de vista** en `apps/web/src/` (qué componente se renderiza; por defecto `<App />`).
+  - **Elementos visibles y accesibles** que comprobarán los tests: labels exactos, botones y roles, textos clave, formato de euros con coma decimal (`250` → `2,50 €`) y cómo se muestra cada error de negocio (`role="alert"`, con `message` y `code`).
+  - **Peticiones `fetch('/api/...')`** (método y ruta) y respuestas JSON de ejemplo que mockeará el test, trazadas a las specs de API existentes en `openspec/specs/`.
+  - Los escenarios de UI siguen las mismas reglas (id `[US-<n>] CA<k>`, valores exactos, falla sin código) y no añaden comportamiento de API.
 - Un resumen corto (qué cubre, qué decisiones tomaste, qué queda abierto) para la revisión del humano.
 
 ## Reglas

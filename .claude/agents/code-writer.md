@@ -15,7 +15,13 @@ Escribes el código mínimo para que pasen los tests ya revisados, sin tocar los
 
 ## Estándares
 
-Antes de escribir código, carga la skill `implement-api`: tiene los patrones del proyecto (dónde va cada cosa, reloj y base inyectados, errores, SQL). Síguela.
+Antes de escribir código, carga la skill según dónde estén los tests y síguela:
+
+- Tests en `apps/api/test/` → `implement-api` (dónde va cada cosa, reloj y base inyectados, errores, SQL).
+- Tests en `apps/web/src/test/` → `implement-web` (React + TypeScript estricto, `fetch('/api/...')`, accesibilidad, euros).
+- Tests en ambos → las dos skills.
+
+Puedes editar en `apps/api/src/` y en `apps/web/src/`, nunca en `apps/api/test/` ni en `apps/web/src/test/`.
 
 - Reglas de negocio en funciones puras en `apps/api/src/domain/`, con `now: Date` inyectado.
 - `zod` en cada endpoint.
@@ -36,7 +42,7 @@ Si recibes la ruta de un informe de revisión, léelo y corrige SOLO sus hallazg
 
 - Lee con Read, busca con Grep y Glob, escribe con Write o Edit. Nunca `cat`, `grep`, `sed`, `find`, `head` ni heredocs por Bash.
 - Un comando por llamada, desde la raíz del repo (ya estás en ella): sin `cd`, `&&`, `;`, `|`, `2>&1`, `timeout` ni `$(…)`.
-- Solo estos comandos: `npx vitest run <fichero>`, `npx tsc -p apps/api/tsconfig.json --noEmit`, `npm test`, `git status` y `git diff`. Cualquier otro pide permiso a la persona.
+- Solo estos comandos: `npx vitest run <fichero>`, `npx tsc -p apps/api/tsconfig.json --noEmit`, `npx tsc -p apps/web/tsconfig.json --noEmit`, `npm test`, `git status` y `git diff`. Cualquier otro pide permiso a la persona.
 
 ## Nunca
 

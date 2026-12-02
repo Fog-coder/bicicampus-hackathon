@@ -32,6 +32,7 @@ flowchart LR
     subgraph IMPL["Implementación y calidad"]
         H2 -- APPROVED --> TC["test-creator<br/>Sonnet"]
         g6[["write-tests.skill"]] -.-> TC
+        g7[["implement-api.skill<br/>implement-web.skill"]] -.-> CW
         TC -- "BLOQUEADO: spec ambigua" --> SPC
         TC --> TF[/"test file"/]
         TF --> TR["code-reviewer (tests)<br/>Haiku"]
@@ -55,14 +56,25 @@ flowchart LR
 | story-creator | Requisitos | Sonnet | `docs/epicas/<id>.md` | `docs/trabajo/historias-<id>.md` con historias y criterios Gherkin | `redact-gherkin.skill` | **DEV aprueba las historias**; si no, vuelve a story-creator |
 | story-publisher | Requisitos | Haiku | historias aprobadas | issues de historia en GitHub | `open-issue.skill` | — (solo publica lo ya aprobado) |
 | spec-creator | Spec | Sonnet | issue de la historia | `openspec/changes/<change>/specs/<capacidad>/spec.md` y `design.md` del mismo change (sección `Interfaz y datos de prueba`) | `create-spec.skill`, `modify-spec.skill` | **DEV aprueba spec y design juntos**; si no, vuelve a spec-creator |
-| test-creator | Calidad | Sonnet | `Spec.md` aprobada y su `design.md` (y, en corrección, hallazgos en `docs/trabajo/revisiones/`) | fichero de tests en `apps/api/test/` (un test por criterio) o `BLOQUEADO` si la spec es ambigua | `write-tests.skill`; Read, Grep, Glob, Write, Edit (sin Bash) | — |
-| code-writer | Implementación | Haiku | fichero de tests (y la spec) | ficheros de código | — | — |
-| code-reviewer (tests) | Calidad | Haiku | spec y tests, antes de que exista código | tests OK → code-writer · los tests no reflejan la spec → test-creator · spec incorrecta o ambigua → spec-creator | — | — (revisor independiente) |
-| code-reviewer (código) | Calidad | Haiku | spec, tests ya validados y código | APPROVED → abre la PR · Reject code → code-writer · spec incorrecta o ambigua → spec-creator | `open-pr.skill` | — (revisor independiente); la PR la fusiona una persona |
+| test-creator | Calidad | Sonnet | `Spec.md` aprobada y su `design.md` (y, en corrección, hallazgos en `docs/trabajo/revisiones/`) | fichero de tests en `apps/api/test/` (API) y/o `apps/web/src/test/` (UI, Vitest + `@testing-library/react`), un test por criterio, o `BLOQUEADO` si la spec es ambigua | `write-tests.skill`; Read, Grep, Glob, Write, Edit (sin Bash) | — |
+| code-writer | Implementación | Haiku | fichero de tests (y la spec) | ficheros de código en `apps/api/src/` y/o `apps/web/src/` | `implement-api.skill` (tests de API), `implement-web.skill` (tests de UI) o ambas | — |
+| code-reviewer (tests) | Calidad | Haiku | spec y tests (`apps/api/test/`, `apps/web/src/test/`), antes de que exista código | tests OK → code-writer · los tests no reflejan la spec → test-creator · spec incorrecta o ambigua → spec-creator | — | — (revisor independiente) |
+| code-reviewer (código) | Calidad | Haiku | spec, tests ya validados y código; si hay cambios en `apps/web/`, también `tsc` de la web y los RNF de `E0.md` | APPROVED → abre la PR · Reject code → code-writer · spec incorrecta o ambigua → spec-creator | `open-pr.skill` | — (revisor independiente); la PR la fusiona una persona |
 
 code-reviewer es un solo agente que interviene dos veces con entradas distintas. Siempre devuelve el trabajo al **primer eslabón roto** de la cadena spec → tests → código. Los hallazgos viajan como fichero (`docs/trabajo/revisiones/US-<n>-<tests|code>-v<k>.md`), no en el prompt, para no cargar el contexto del orquestador y dejar trazadas las vueltas.
 
 Cada bucle de corrección (historias, spec, revisión de tests y revisión de código) tiene un máximo de **2 vueltas**. Si se supera, el ciclo se para y pide ayuda a una persona.
+
+## Historias de API y de UI
+
+`/ciclo` soporta ambas con los mismos agentes y puertas:
+
+| Capa | Tests | Skill de código | Código |
+|---|---|---|---|
+| API | `apps/api/test/<épica>-us-<n>.test.ts` (Supertest o funciones puras) | `implement-api` | `apps/api/src/` |
+| UI | `apps/web/src/test/<épica>-us-<n>.test.tsx` (Vitest + `@testing-library/react`, `jsdom`, `fetch` mockeado) | `implement-web` | `apps/web/src/` |
+
+Una historia puede tener ambas. Los tests de UI corren con `npm test` y el CI actual, sin dependencias nuevas. La UI no se prueba con Playwright dentro de `/ciclo` (ver `.claude/memory/decisiones.md`).
 
 ## Cambios de requisitos (modo CR)
 

@@ -15,6 +15,10 @@ No implementes nada tú: delega en los subagentes y pásales RUTAS de fichero, n
 Pásale siempre la rama base a code-reviewer en (5) y (7): la necesita para comprobar el alcance y para `open-pr`.
 `develop` solo existe mientras GitHub Actions no funciona: integra el trabajo hasta que se pueda pasar a `main` con el CI.
 
+**API y UI:** `/ciclo` soporta historias de API (tests en `apps/api/test/`, skill `implement-api`) y de UI
+(tests Vitest + `@testing-library/react` en `apps/web/src/test/`, skill `implement-web`), compatibles con `npm test`
+y el CI. Una historia puede tener ambas capas. La UI no se testea con Playwright dentro del ciclo.
+
 Cada bucle de corrección tiene un máximo de 2 vueltas. Si se supera, PARA y pide ayuda a una persona.
 
 **Modo CR:** si $ARGUMENTS empieza por `CR`, es un cambio de requisitos. Sigue los mismos pasos
@@ -56,6 +60,7 @@ es el coste inicial del CR). El contador es de toda la máquina: no lances otras
 
 1. Usa el subagente `spec-creator` (Sonnet) con el número del issue.
    Deja la spec y su `design.md` en un change de OpenSpec por historia: `openspec/changes/us-<n>-<slug>/specs/<capacidad>/spec.md`.
+   Si la historia incluye UI, el `design.md` especifica también componentes, textos/labels, errores y los `fetch('/api/...')` con su JSON.
    Apunta la ruta del change, de la spec y del `design.md`: son las que pasas a los demás agentes.
    - Historia nueva → skill `create-spec`.
    - *(modo CR)* Historia que modifica US-<n> → skill `modify-spec` sobre la spec existente
@@ -72,7 +77,8 @@ es el coste inicial del CR). El contador es de toda la máquina: no lances otras
    `git checkout -b us-<n>-<slug>` *(modo CR: `$ARGUMENTS-us-<n>-<slug>`, en minúsculas)*.
 
 4. Usa el subagente `test-creator` (Sonnet) con las rutas de la spec aprobada y de su `design.md`.
-   Escribe los ficheros de test (un test por criterio, `[US-<n>] CA<m>` en el nombre) y devuelve sus rutas.
+   Escribe los ficheros de test (un test por criterio, `[US-<n>] CA<m>` en el nombre) en `apps/api/test/` (API)
+   y/o `apps/web/src/test/` (UI), y devuelve sus rutas.
    Si responde **BLOQUEADO** (a la spec le falta un nombre, un dato o un resultado comprobable), vuelve a (1)
    pasando los `CA<m>` bloqueados; cuenta como vuelta del bucle de spec.
    *(modo CR)* Ajusta los tests de los criterios que cambian y añade los nuevos; no borres tests de
@@ -90,7 +96,7 @@ es el coste inicial del CR). El contador es de toda la máquina: no lances otras
 
    Cuenta las vueltas por los ficheros `v<k>` de `docs/trabajo/revisiones/`: si llega a v3, PARA y pide ayuda a una persona.
 
-6. Usa el subagente `code-writer` (Haiku) con las rutas de la spec y de los tests.
+6. Usa el subagente `code-writer` (Haiku) con las rutas de la spec y de los tests (carga `implement-api` o `implement-web` según la carpeta de los tests, o ambas).
    Escribe el código hasta que esos tests pasen, sin modificarlos, y devuelve las rutas de los ficheros que tocó.
 
 7. Usa el subagente `code-reviewer` (Haiku, skill `open-pr`) con las rutas de la spec, de su `design.md`, los tests y el código.
