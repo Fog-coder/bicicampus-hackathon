@@ -67,8 +67,10 @@ Trabaja desde `docs/epicas/$ARGUMENTS.md`. Si no existe, descárgalo con WebFetc
    que exista el código (un test que pasa sin código no prueba nada). Su veredicto es uno de estos tres:
    - **Tests OK** → sigue con (6).
    - **Los tests no reflejan la spec** (falta un criterio, un test espera otro valor, código de error o estado
-     que la spec, o pasa sin código) → vuelve a (4) pasando los hallazgos, cada uno con su `CA<m>`.
-   - **Spec incorrecta o ambigua** → vuelve a (1) pasando los hallazgos.
+     que la spec, o pasa sin código) → vuelve a (4) pasando la ruta del informe de revisión.
+   - **Spec incorrecta o ambigua** → vuelve a (1) pasando la ruta del informe de revisión.
+
+   Cuenta las vueltas por los ficheros `v<k>` de `docs/trabajo/revisiones/`: si llega a v3, PARA y pide ayuda a una persona.
 
 6. Usa el subagente `code-writer` (Haiku) con las rutas de la spec y de los tests.
    Escribe el código hasta que esos tests pasen, sin modificarlos, y devuelve las rutas de los ficheros que tocó.
@@ -77,16 +79,18 @@ Trabaja desde `docs/epicas/$ARGUMENTS.md`. Si no existe, descárgalo con WebFetc
    Los tests ya están validados contra la spec en (5), así que aquí se revisa el código.
    Su veredicto es uno de estos tres:
    - **APPROVED** → abre la PR a `main` con `Closes #<issue>` y devuelve su URL.
-   - **Reject code** → vuelve a (6) pasando los hallazgos.
+   - **Reject code** → vuelve a (6) pasando la ruta del informe de revisión.
    - **Spec incorrecta o ambigua** (al implementar aparece un caso que la spec no resuelve) → vuelve a (1)
-     pasando los hallazgos.
+     pasando la ruta del informe de revisión.
+
+   Cuenta las vueltas por los ficheros `v<k>` de `docs/trabajo/revisiones/`: si llega a v3, PARA y pide ayuda a una persona.
 
 ## 3. Final
 
 No fusiones nunca la PR: la fusiona una persona con el CI en verde.
 
 Resume en 5 líneas: historias cerradas, PR abiertas, vueltas de corrección usadas en cada bucle
-y qué quedó pendiente o escalado a una persona.
+(cuéntalas con los informes de `docs/trabajo/revisiones/`) y qué quedó pendiente o escalado a una persona.
 
 *(modo CR)* Vuelve a ejecutar `node .claude/hooks/budget.js report` y añade a
 `docs/evidencias/cambios-requisitos.md` una sección `## $ARGUMENTS` con:
