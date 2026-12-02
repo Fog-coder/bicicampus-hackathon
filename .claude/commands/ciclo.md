@@ -26,7 +26,8 @@ parcheando código: primero cambia la spec y después el código.
 Trabaja desde `docs/epicas/$ARGUMENTS.md`. Si no existe, descárgalo con WebFetch (la URL está en
 `.claude/hints/epicas.md`) y guárdalo ÍNTEGRO, sin resumir. No edites nunca las épicas.
 
-*(modo CR)* Ejecuta `node .claude/hooks/budget.js report` y apunta el total como coste inicial.
+Ejecuta `node .claude/hooks/budget.js report` y apunta el `Total` como coste inicial del ciclo (en modo CR, también
+es el coste inicial del CR). El contador es de toda la máquina: no lances otras sesiones de Claude mientras corre.
 
 ## 1. Historias
 
@@ -50,6 +51,8 @@ Trabaja desde `docs/epicas/$ARGUMENTS.md`. Si no existe, descárgalo con WebFetc
    se comenta el issue existente con el cambio y `Afectada por $ARGUMENTS`, y se reutiliza su número.
 
 ## 2. Por cada historia (issue), en orden
+
+0. Ejecuta `node .claude/hooks/budget.js report` y apunta el `Total` como coste inicial de la historia.
 
 1. Usa el subagente `spec-creator` (Sonnet) con el número del issue.
    Deja la spec y su `design.md` en un change de OpenSpec por historia: `openspec/changes/us-<n>-<slug>/specs/<capacidad>/spec.md`.
@@ -114,6 +117,10 @@ y súbela a la PR ya abierta: commit `docs(memoria): US-<n>` en la rama de la hi
 - `glosario.md`: cada tabla, endpoint o capacidad de OpenSpec nueva que introdujo la spec aprobada.
 - `lecciones.md`: cada vuelta de corrección (de los informes de `docs/trabajo/revisiones/`) que se debió a un
   fallo del sistema de agentes y no de la historia, y cada BLOQUEADO o error de herramienta.
+
+En el mismo commit, añade la fila de la historia a `docs/evidencias/coste-por-epica.md` (formato en el propio fichero):
+vuelve a ejecutar `budget.js report`; coste = `Total` ahora − coste inicial de la historia (paso 2.0). Las vueltas
+salen de los informes `v<k>` y de las veces que una persona no aprobó la spec. Actualiza también el total de la épica.
 
 Resume en 5 líneas: historias cerradas, PR abiertas, vueltas de corrección usadas en cada bucle
 (cuéntalas con los informes de `docs/trabajo/revisiones/`) y qué quedó pendiente o escalado a una persona.
