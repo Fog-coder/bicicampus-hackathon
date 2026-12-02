@@ -7,3 +7,4 @@ Fallos del propio sistema (agentes, skills, herramientas), no de la app. Formato
 - 2026-12-02 · story-publisher extrajo los criterios con un awk roto y publicó #24–#27 sin CA, sin detenerse → la skill `open-issue` copia el texto sin awk/sed, para ante cualquier error y comprueba cada issue con `gh issue view` (rama `fix/publicar-historias`)
 - 2026-12-02 · El CI falló por `ECONNRESET` al compilar `better-sqlite3` desde el código fuente → fallo de red: se relanza el job, no se toca el código
 - 2026-12-02 · `npm ci` en local falló con `EPERM` porque un servidor de desarrollo tenía bloqueado `esbuild.exe` → parar `npm run dev` antes de reinstalar
+- 2026-12-02 · US-1: test-creator bloqueó CA4–CA7 porque la spec no fijaba la función de dominio ni los campos; se reaprobó la spec (1 vuelta de spec, 0 de tests, 0 de código, ~1,6 $) → una spec debe nombrar en cada escenario el endpoint o la función, los campos y los códigos que el test va a comprobar (PR #29)

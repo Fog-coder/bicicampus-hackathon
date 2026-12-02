@@ -23,4 +23,6 @@ Formato: `- AAAA-MM-DD · <decisión> — <motivo> (<enlace>)`
 
 ## Git
 
+- 2026-12-02 · Cada épica se trabaja en su rama (`e1-estaciones-flota`): las PR de historia van contra ella y la épica entera pasa a `develop`/`main` al terminar — `/ciclo` la usa como rama base si existe
+
 - 2026-12-02 · Rama `develop` como base temporal mientras GitHub Actions no funciona; `/ciclo` y `open-pr` la usan si existe — hay que pasarla a `main` con CI en cuanto vuelva y borrarla
