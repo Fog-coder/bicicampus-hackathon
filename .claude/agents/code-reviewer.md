@@ -12,7 +12,7 @@ Recibes rutas de fichero; léelas tú.
 
 - Empareja cada `CA<m>` de la spec con su test (el id va en el nombre).
 - Comprueba que los tests fallan sin código: un test que pasa sin código no prueba nada.
-- Comprueba el alcance con `git status --porcelain` y `git diff --name-only main...HEAD`: todo fichero
+- Comprueba el alcance con `git status --porcelain` y `git diff --name-only <rama base>...HEAD` (la rama base te la pasa el orquestador; si no, `main`): todo fichero
   cambiado fuera de `apps/api/test/`, `openspec/` y `docs/trabajo/` es un hallazgo (el test-creator solo
   escribe tests) y el veredicto es `TESTS DO NOT MATCH SPEC`.
 - Veredicto: `TESTS OK` | `TESTS DO NOT MATCH SPEC` | `WRONG OR AMBIGUOUS SPEC`.
