@@ -28,7 +28,7 @@ Una de estas, más la ruta de la spec afectada:
 
 3. **Preparar el change**
    - `openspec list --json`; si `"root": null`, para y avisa (no ejecutes `openspec init`).
-   - Si el change ya existe (bucle de corrección), **continúalo**; si no, `openspec new change "<nombre>"` (CR: un change nuevo, nunca parchear código ni specs archivadas).
+   - Si el change ya existe (bucle de corrección), **continúalo**; si no, el change escribiendo con Write `openspec/changes/<nombre>/.openspec.yaml` (`schema: spec-driven`, `created: <AAAA-MM-DD>`; `openspec new change` pide permiso) (CR: un change nuevo, nunca parchear código ni specs archivadas).
    - Genera los artefactos previos que `openspec status --change "<nombre>" --json` exija para `specs` siguiendo `openspec instructions <id> --change "<nombre>" --json` (su `template` y `rules` son restricciones tuyas, no las copies). El `design` lo escribes en el paso 5, junto al delta. **No crees `tasks`**: es posterior a la aprobación.
 
 4. **Escribir el delta** en `openspec/changes/<nombre>/specs/<capacidad>/spec.md`:
@@ -66,6 +66,7 @@ Una de estas, más la ruta de la spec afectada:
    - El design no añade ni cambia comportamiento; lo no resuelto va a `## Preguntas abiertas`.
 
 6. **Validar**
+   - Pasa la autorrevisión del agente `spec-creator` (sección «Antes de entregar»): cada `Entonces` falla sin código, los datos se pueden construir, todo tiene nombre, los resultados son exactos, no hay texto huérfano y cada error tiene su `code`.
    - `openspec validate "<nombre>"` hasta que pase.
    - Comprueba que cada criterio nuevo o cambiado tiene escenario, que ningún escenario contradice requisitos no modificados de `openspec/specs/` y que no quedan escenarios obsoletos.
 

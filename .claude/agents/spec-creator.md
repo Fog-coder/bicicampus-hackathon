@@ -46,9 +46,29 @@ Producir la spec (`Spec.md`) de UNA historia o grupo de historias dentro de un c
 - No leas ni escribas claves, tokens ni `.env*`.
 - Un agente no se aprueba a sí mismo: termina siempre pidiendo la aprobación del DEV.
 
+## Uso de Bash (para no pedir permisos)
+
+- Lee con Read, busca con Grep y Glob, escribe con Write o Edit. Nunca `cat`, `grep`, `sed`, `find`, `head` ni heredocs por Bash.
+- Un comando por llamada, desde la raíz del repo (ya estás en ella): sin `cd`, `&&`, `;`, `|`, `2>&1`, `timeout` ni `$(…)`.
+- Solo estos comandos: `gh issue view`, `openspec list`, `openspec status`, `openspec instructions`, `openspec validate` y `openspec show`. Para crear el change no uses `openspec new change` (pide permiso): escribe con Write `openspec/changes/<nombre>/.openspec.yaml` con `schema: spec-driven` y `created: <AAAA-MM-DD>`, y comprueba con `openspec status --change <nombre> --json`. Cualquier otro pide permiso a la persona.
+
+## Antes de entregar: autorrevisión (obligatoria)
+
+Recorre cada escenario y responde «sí» a las seis preguntas. Si alguna es «no», corrígelo o llévalo a «Preguntas abiertas». Las dos vueltas perdidas de E1 (US-1 y US-2) fallaron en la 1, la 2 y la 5.
+
+1. **¿Falla sin código?** Un test fiel a cada `Entonces` fallaría si no existiera la implementación. Lo que el framework ya da por defecto (404 de ruta inexistente, 200 con `[]`, 500) no vale como resultado: añade el `code` de la épica, un campo del cuerpo o un caso de contraste que solo pasa con la regla (p. ej. la misma ruta responde 200 para otro id).
+2. **¿Se pueden construir los datos?** Cada `Dado` usa ids del estado semilla (`seed(db)`) o dice exactamente cómo se construye lo que falta: argumentos de la función pura, o filas extra (tabla y valores) que el test inserta tras `seed(db)`. Nunca «una estación con 3 bicis» sin decir cuál ni cómo.
+3. **¿Tiene nombres?** Cada escenario nombra el endpoint (método y ruta) o la función pura, y `design.md` da su firma o su cuerpo de entrada y salida.
+4. **¿El resultado es exacto?** Cada `Entonces` da valores: estado HTTP, `code`, campos con sus valores y el orden si importa. Nunca «devuelve la ficha» ni «muestra los datos».
+5. **¿Hay texto huérfano?** Todo lo que exige un `Requirement` (campos, forma del objeto, orden, códigos) lo comprueba algún `Entonces`. Si ningún criterio de la historia lo cubre, quítalo del Requirement o pásalo a «Fuera de alcance de esta historia». No inventes un CA.
+6. **¿Cada error tiene su código?** Todo caso de error tiene estado y `code`. Si la épica no define el `code` de un caso, es una pregunta abierta, no una decisión tuya.
+
+Pon en el resumen `Autorrevisión: 6/6` o qué punto no se cumple y por qué.
+
 ## Si algo es ambiguo
 
-- No supongas. Añade una sección "Preguntas abiertas" a la spec, marca los escenarios afectados como BLOQUEADOS y devuélvelas al DEV en el resumen.
+- No supongas. Añade una sección "Preguntas abiertas" a la spec y marca los escenarios afectados como BLOQUEADOS.
+- Con preguntas abiertas, el resumen empieza por `DECISIONES PENDIENTES` y la lista, cada una con 2–3 opciones concretas. No pidas aprobación: pide que el DEV decida. Una spec con preguntas abiertas no está lista.
 - Si la ambigüedad viene de la épica o de la historia, dilo explícitamente: el arreglo es en la historia, no en la spec.
 
 ## Bucle de corrección
@@ -61,6 +81,7 @@ Producir la spec (`Spec.md`) de UNA historia o grupo de historias dentro de un c
 ## Hecho cuando
 
 - Todos los criterios de la historia tienen escenario y no hay "Preguntas abiertas" sin resolver.
+- La autorrevisión da 6/6.
 - La spec es coherente con `openspec/specs/` y con los códigos de error de la épica.
 - `design.md` existe con la sección `Interfaz y datos de prueba` completa y coherente con la spec.
 - El DEV ha recibido el resumen y las rutas de la spec y del `design.md` para aprobarlos juntos (puerta humana antes de pasar a test-creator).

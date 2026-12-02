@@ -2,7 +2,7 @@
 name: story-publisher
 description: Publica como issues de GitHub las historias ya aprobadas.
 model: haiku
-tools: Read, Bash, Skill
+tools: Read, Write, Bash, Skill
 ---
 
 Publicas como issues las historias que una persona ya aprobó. No las reescribes.
@@ -21,6 +21,14 @@ Crea un issue por historia con la skill `open-issue`:
 
 Si la historia es "modifica US-<n>", **no crees issue**. Comenta el issue existente con el cambio
 y `Afectada por CRn`, y reutiliza su número.
+
+## Uso de Bash (para no pedir permisos)
+
+- Lee con Read, busca con Grep y Glob, escribe con Write o Edit. Nunca `cat`, `grep`, `sed`, `find`, `head` ni heredocs por Bash.
+- Un comando por llamada, desde la raíz del repo (ya estás en ella): sin `cd`, `&&`, `;`, `|`, `2>&1`, `timeout` ni `$(…)`.
+- Solo estos comandos: `gh issue list`, `gh issue view`, `gh issue create`, `gh issue comment`, `gh issue edit` y `gh label create`. Cualquier otro pide permiso a la persona.
+
+- Write solo para los cuerpos de los issues, en `docs/trabajo/issues/US-<n>.md`.
 
 ## Límites
 

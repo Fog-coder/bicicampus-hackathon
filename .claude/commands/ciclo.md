@@ -7,7 +7,7 @@ Vas a orquestar el ciclo completo de $ARGUMENTS siguiendo el workflow SDD del pr
 El mapa del sistema está en `docs/evidencias/sistema-agentes.md`: este comando lo implementa.
 No implementes nada tú: delega en los subagentes y pásales RUTAS de fichero, nunca el contenido.
 
-**Rama base**, la primera que exista en el remoto (`git ls-remote --heads origin`):
+**Rama base**, la primera que exista en el remoto (`git fetch` y después `git branch -r`):
 1. La rama de la épica o del CR: empieza por el id en minúsculas y un guion (`e1-…`, `cr1-…`). Las historias
    se fusionan en ella y la épica entera pasa a `develop` o `main` al terminar.
 2. `develop`.
@@ -60,6 +60,8 @@ Trabaja desde `docs/epicas/$ARGUMENTS.md`. Si no existe, descárgalo con WebFetc
 
 2. 🚦 PUERTA HUMANA 2 — spec
    Muestra la spec y su `design.md` (los deja `spec-creator` en la misma pasada) y PARA.
+   Si la spec tiene `## Preguntas abiertas` o la autorrevisión no da 6/6, enséñalo primero y pide que la
+   persona lo decida; vuelve a (1) con sus respuestas antes de pedir la aprobación.
    No sigas hasta que una persona escriba "APROBADO".
    Si no lo aprueba, vuelve a (1) con sus comentarios.
 
