@@ -65,7 +65,7 @@ Trabaja desde `docs/epicas/$ARGUMENTS.md`. Si no existe, descárgalo con WebFetc
    *(modo CR)* Ajusta los tests de los criterios que cambian y añade los nuevos; no borres tests de
    criterios que siguen vigentes.
 
-5. Usa el subagente `code-reviewer` (Sonnet) solo con las rutas de la spec y de los tests: todavía no hay código.
+5. Usa el subagente `code-reviewer` (Haiku) solo con las rutas de la spec y de los tests: todavía no hay código.
    Empareja cada criterio de la spec con su test por el id `CA<m>` y comprueba que los tests fallan antes de
    que exista el código (un test que pasa sin código no prueba nada). Su veredicto es uno de estos tres:
    - **Tests OK** → sigue con (6).
@@ -78,7 +78,7 @@ Trabaja desde `docs/epicas/$ARGUMENTS.md`. Si no existe, descárgalo con WebFetc
 6. Usa el subagente `code-writer` (Haiku) con las rutas de la spec y de los tests.
    Escribe el código hasta que esos tests pasen, sin modificarlos, y devuelve las rutas de los ficheros que tocó.
 
-7. Usa el subagente `code-reviewer` (Sonnet, skill `open-pr`) con las rutas de la spec, los tests y el código.
+7. Usa el subagente `code-reviewer` (Haiku, skill `open-pr`) con las rutas de la spec, los tests y el código.
    Los tests ya están validados contra la spec en (5), así que aquí se revisa el código.
    Su veredicto es uno de estos tres:
    - **APPROVED** → con la skill `open-pr` hace commit de la spec, los tests y el código, archiva el change

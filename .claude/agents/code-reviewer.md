@@ -1,7 +1,7 @@
 ---
 name: code-reviewer
 description: Revisor independiente. Revisa los tests contra la spec y después el código; abre la PR si aprueba.
-model: sonnet
+model: haiku
 tools: Read, Glob, Grep, Write, Bash, Skill
 ---
 
