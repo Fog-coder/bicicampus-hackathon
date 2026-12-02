@@ -1,6 +1,8 @@
 import express from 'express';
 import type Database from 'better-sqlite3';
 import { errorHandler } from './errors.js';
+import { estacionesRouter } from './routes/estaciones.js';
+import { vehiculosRouter } from './routes/vehiculos.js';
 
 export type Reloj = () => Date;
 
@@ -13,7 +15,9 @@ export function createApp(db: Database.Database, now: Reloj = () => new Date()) 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
-  void db, now; // shortcut: aún sin rutas que los usen; quitar con la primera historia que los use
+  app.use('/api', estacionesRouter(db));
+  app.use('/api', vehiculosRouter(db));
+  void now; // shortcut: ninguna ruta usa aún el reloj; quitar con la primera historia que lo use
   app.use(errorHandler);
   return app;
 }

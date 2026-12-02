@@ -2,10 +2,46 @@ import type Database from 'better-sqlite3';
 import { pathToFileURL } from 'node:url';
 import { openDb } from './db.js';
 
-// Datos semilla de las épicas (usuarios de E0, estaciones y flota de E1…). Los tests la llaman sobre openDb(':memory:').
-// Cada historia que añade datos semilla los añade aquí, de forma idempotente (INSERT OR IGNORE).
+// Datos semilla de E1 (docs/epicas/E1.md). Idempotente: INSERT OR IGNORE.
+// Las bicis y patinetes se numeran de forma consecutiva por estación (B-001…, P-001…).
+const ESTACIONES: [id: string, nombre: string, capacidad: number, bicis: number, patinetes: number, activa: 0 | 1][] = [
+  ['ST-01', 'Ágora', 16, 10, 4, 1],
+  ['ST-02', 'Biblioteca General', 14, 8, 3, 1],
+  ['ST-03', 'ETSINF', 14, 9, 3, 1],
+  ['ST-04', 'ETSID', 12, 7, 2, 1],
+  ['ST-05', 'ETSA', 12, 6, 2, 1],
+  ['ST-06', 'Área Deportiva', 16, 10, 3, 1],
+  ['ST-07', 'CPI', 12, 5, 1, 1],
+  ['ST-08', 'Acceso Camino de Vera', 16, 5, 2, 1],
+  ['ST-09', 'Cubos (en obras)', 8, 0, 0, 0],
+];
+// Batería de P-001…P-016: 100 − 4 × (n − 1); P-017…P-020 tienen valores fijos.
+const BATERIA_FIJA = [20, 19, 10, 5];
+
 export function seed(db: Database.Database) {
-  void db; // shortcut: aún sin datos; quitar con la primera historia que los añada
+  const insEstacion = db.prepare('INSERT OR IGNORE INTO estacion (id, nombre, capacidad, activa) VALUES (?, ?, ?, ?)');
+  const insVehiculo = db.prepare(
+    'INSERT OR IGNORE INTO vehiculo (id, tipo, estacion_id, estado, bateria) VALUES (?, ?, ?, ?, ?)',
+  );
+  const cargar = db.transaction(() => {
+    let nBici = 0;
+    let nPatinete = 0;
+    for (const [id, nombre, capacidad, bicis, patinetes, activa] of ESTACIONES) {
+      insEstacion.run(id, nombre, capacidad, activa);
+      for (let i = 0; i < bicis; i++) {
+        nBici++;
+        const bid = `B-${String(nBici).padStart(3, '0')}`;
+        insVehiculo.run(bid, 'BICI', id, bid === 'B-060' ? 'AVERIADO' : 'DISPONIBLE', null);
+      }
+      for (let i = 0; i < patinetes; i++) {
+        nPatinete++;
+        const pid = `P-${String(nPatinete).padStart(3, '0')}`;
+        const bateria = nPatinete <= 16 ? 100 - 4 * (nPatinete - 1) : BATERIA_FIJA[nPatinete - 17];
+        insVehiculo.run(pid, 'PATINETE', id, 'DISPONIBLE', bateria);
+      }
+    }
+  });
+  cargar();
 }
 
 // `npm run seed` carga los datos en el fichero real.
