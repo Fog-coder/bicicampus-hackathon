@@ -17,7 +17,7 @@ Recibes RUTAS, nunca contenido pegado:
 
 - La spec OpenSpec aprobada (requisitos y escenarios) y, si existe, el `design.md` del mismo change.
 - *(modo CR)* Ruta de los tests existentes y el `CRn`.
-- *(vuelta de corrección)* Ruta del fichero de hallazgos del code-reviewer en `docs/trabajos/revisiones/`.
+- *(vuelta de corrección)* Ruta del fichero de hallazgos del code-reviewer en `docs/trabajo/revisiones/`.
 
 Lee primero `.claude/skills/write-tests/SKILL.md` y `.claude/hints/stack-y-estandares.md`. No leas épicas, issues, otras specs ni código: lo que necesites debe estar en la spec.
 

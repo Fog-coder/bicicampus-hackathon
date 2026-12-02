@@ -26,7 +26,7 @@ Trabaja desde `docs/epicas/$ARGUMENTS.md`. Si no existe, descárgalo con WebFetc
    Deja las historias con sus criterios Gherkin en `docs/trabajo/historias-$ARGUMENTS.md`.
 
    *(modo CR)* Pásale además las rutas de las épicas afectadas (`docs/epicas/E*.md`), de las historias
-   existentes (`docs/trabajo/historias-E*.md`) y de las specs (`docs/specs/`). Cada historia del borrador
+   existentes (`docs/trabajo/historias-E*.md`) y de las specs (`openspec/specs/`). Cada historia del borrador
    debe ir marcada como **nueva** o **modifica US-<n>** (con el issue y la spec que cambia).
 
 2. 🚦 PUERTA HUMANA 1 — historias
@@ -44,7 +44,8 @@ Trabaja desde `docs/epicas/$ARGUMENTS.md`. Si no existe, descárgalo con WebFetc
 ## 2. Por cada historia (issue), en orden
 
 1. Usa el subagente `spec-creator` (Sonnet) con el número del issue.
-   Deja la spec en `docs/specs/<épica>-<id-historia>.md`.
+   Deja la spec en un change de OpenSpec por historia: `openspec/changes/us-<n>-<slug>/specs/<capacidad>/spec.md`.
+   Apunta la ruta del change y de la spec: son las que pasas a los demás agentes.
    - Historia nueva → skill `create-spec`.
    - *(modo CR)* Historia que modifica US-<n> → skill `modify-spec` sobre la spec existente
      (no crees otra), indicando qué cambia y por qué CR.
@@ -59,6 +60,8 @@ Trabaja desde `docs/epicas/$ARGUMENTS.md`. Si no existe, descárgalo con WebFetc
 
 4. Usa el subagente `test-creator` (Sonnet) con la ruta de la spec aprobada.
    Escribe los ficheros de test (un test por criterio, `[US-<n>] CA<m>` en el nombre) y devuelve sus rutas.
+   Si responde **BLOQUEADO** (a la spec le falta un nombre, un dato o un resultado comprobable), vuelve a (1)
+   pasando los `CA<m>` bloqueados; cuenta como vuelta del bucle de spec.
    *(modo CR)* Ajusta los tests de los criterios que cambian y añade los nuevos; no borres tests de
    criterios que siguen vigentes.
 
@@ -78,7 +81,9 @@ Trabaja desde `docs/epicas/$ARGUMENTS.md`. Si no existe, descárgalo con WebFetc
 7. Usa el subagente `code-reviewer` (Sonnet, skill `open-pr`) con las rutas de la spec, los tests y el código.
    Los tests ya están validados contra la spec en (5), así que aquí se revisa el código.
    Su veredicto es uno de estos tres:
-   - **APPROVED** → abre la PR a `main` con `Closes #<issue>` y devuelve su URL.
+   - **APPROVED** → con la skill `open-pr` hace commit de la spec, los tests y el código, archiva el change
+     de OpenSpec en la rama (así `openspec/specs/` se actualiza al fusionar), abre la PR a `main` con
+     `Closes #<issue>` y devuelve su URL.
    - **Reject code** → vuelve a (6) pasando la ruta del informe de revisión.
    - **Spec incorrecta o ambigua** (al implementar aparece un caso que la spec no resuelve) → vuelve a (1)
      pasando la ruta del informe de revisión.
