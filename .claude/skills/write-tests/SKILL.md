@@ -34,7 +34,20 @@ Pon un comentario de una línea (`// GIVEN`, `// WHEN`, `// THEN`) en cada bloqu
 
 ## Reloj e importes
 
-- Pasa `now: Date` fijo como parámetro; el test controla el tiempo, con horas en `Europe/Madrid`.
+- Función pura: pasa `now: Date` fijo como parámetro.
+- API: monta la app con la base en memoria, los datos semilla y un reloj fijo. Es el único arranque permitido:
+
+```ts
+import { createApp } from '../src/app.js';
+import { openDb } from '../src/db.js';
+import { seed } from '../src/seed.js';
+
+const db = openDb(':memory:');
+seed(db); // "estado semilla" de las épicas
+const app = createApp(db, () => new Date('2026-12-01T09:10:00+01:00')); // martes 1-dic, 09:10 en Madrid
+```
+
+- Escribe la hora con su desfase de Madrid (`+01:00` en invierno), nunca en UTC sin desfase.
 - Importes en céntimos enteros.
 
 ## Hecho cuando
