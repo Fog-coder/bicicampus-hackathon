@@ -8,12 +8,21 @@ Abre la PR de una historia que `code-reviewer` ya aprobó. `main` siempre en ver
 ## Antes de empezar
 
 - Comprueba que estás en la rama `us-<n>-<slug>` (o `crn-us-<n>-<slug>`), no en `main`.
+- Necesitas: número de historia e issue, nombre del change de OpenSpec y la ruta del informe de revisión.
 - Comprueba que `npx vitest run` está en verde. Si falla, para y avisa.
 
 ## Pasos
 
-1. `git push -u origin <rama>`. Pide confirmación; nunca `--force`.
-2. Escribe el cuerpo en un fichero temporal y ejecuta:
+1. Commit del trabajo de la historia (nadie más lo hace):
+   `git add openspec/changes/<change> apps/ docs/trabajo/` y
+   `git commit -m "feat(us-<n>): <título de la historia>"`. Sin línea Co-Authored-By.
+   Comprueba antes con `git status` que no entra nada fuera de esas rutas (ni `.env*`, ni `*.db`, ni `dist/`).
+2. Archiva el change en la rama, para que al fusionar `openspec/specs/` quede actualizado:
+   `openspec archive <change> --yes`, y después
+   `git add openspec/` y `git commit -m "chore(openspec): archivar <change>"`.
+   Si el archivado falla, para y avisa: no abras la PR.
+3. `git push -u origin <rama>`. Pide confirmación; nunca `--force`.
+4. Escribe el cuerpo en un fichero temporal y ejecuta:
    `gh pr create --base main --title "[US-<n>] …" --body-file <tmp>`
 
 Cuerpo:

@@ -17,6 +17,7 @@ Recibes RUTAS, nunca contenido pegado:
 
 - La spec OpenSpec aprobada (requisitos y escenarios) y el `design.md` del mismo change.
 - *(modo CR)* La spec es el delta del change (`ADDED`/`MODIFIED`/`REMOVED Requirements`), más la ruta de los tests existentes y del `CRn`.
+
 - *(vuelta de corrección)* Ruta del fichero de hallazgos del code-reviewer en `docs/trabajo/revisiones/`.
 
 Lee primero `.claude/skills/write-tests/SKILL.md` y `.claude/hints/stack-y-estandares.md`. No leas épicas, issues, otras specs ni código: el comportamiento está en la spec y los nombres (endpoints, funciones, ids de datos de partida) en la sección `Interfaz y datos de prueba` del `design.md`. Si difieren, manda la spec.

@@ -34,16 +34,32 @@ if (!r.ok) return res.status(409).json({ code: r.code, message: r.message });
 ## 4. Endpoint
 
 ```ts
-const schema = z.object({ biciId: z.number().int() });
-router.post('/reservas', (req, res) => {
-  const p = schema.safeParse(req.body);
-  if (!p.success) return res.status(422).json({ code: 'VALIDATION_ERROR', message: p.error.message });
-  const r = puedeReservar(getBici(p.data.biciId), usuario, new Date());
-  // ...responder según r
-});
+```ts
+import { Router } from 'express';
+import type Database from 'better-sqlite3';
+import type { Reloj } from '../app.js';
+
+export function reservasRouter(db: Database.Database, now: Reloj) {
+  const router = Router();
+  const schema = z.object({ biciId: z.number().int() });
+  router.post('/reservas', (req, res) => {
+    const p = schema.safeParse(req.body);
+    if (!p.success) return res.status(422).json({ code: 'VALIDATION_ERROR', message: p.error.message });
+    const r = puedeReservar(getBici(db, p.data.biciId), usuario, now());
+    // ...responder según r
+  });
+  return router;
+}
 ```
 
-`new Date()` solo se crea en la ruta y se pasa al dominio. Si la spec da otro código de validación, usa ese.
+- Móntalo en `createApp` (`apps/api/src/app.ts`) con `app.use('/api', reservasRouter(db, now))`, antes de `errorHandler`.
+- La hora sale SIEMPRE de `now()`, nunca de `new Date()`: así los tests fijan el reloj.
+- Si la spec da otro código de validación, usa ese.
+
+## 4b. Tablas y datos semilla
+
+- Tablas en `apps/api/src/schema.sql` con `CREATE TABLE IF NOT EXISTS`.
+- Datos semilla dentro de `seed(db)` en `apps/api/src/seed.ts`, con `INSERT OR IGNORE`: los tests la llaman sobre una base en memoria.
 
 ## 5. SQL
 
