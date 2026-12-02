@@ -159,3 +159,75 @@ Escenario: el patinete con batería baja se muestra aunque no sea reservable
   Dado los datos semilla, donde P-020 tiene batería 5
   Cuando se consulta `GET /vehiculos?tipo=PATINETE`
   Entonces P-020 está en la lista con reservable = false y la marca "batería baja"
+
+## [US-5] Ver estaciones y buscar vehículos en pantalla
+
+Épica: E1
+Como USUARIO quiero una pantalla con el listado de estaciones, filtros de vehículos y acceso a la ficha de cada estación para consultar la disponibilidad del campus sin usar la API.
+
+Solo criterios de UI (`## Wireframe orientativo` de E1). Los datos salen de las historias de API indicadas; no hay endpoints nuevos.
+
+CA1
+Escenario: lista de estaciones con cifras (datos de US-1)
+  Dado los datos semilla y que `GET /estaciones` devuelve "Ágora" con 10 bicisDisponibles, 4 patinetesDisponibles, 2 docksLibres y semáforo "NORMAL"
+  Cuando el usuario abre la pantalla
+  Entonces ve la fila "Ágora" con 10 bicis, 4 patinetes, "Docks libres 2", el semáforo "NORMAL" y un botón "Ver"
+
+CA2
+Escenario: solo estaciones activas en la lista (datos de US-1 CA1)
+  Dado los datos semilla (ST-09 "Cubos (en obras)" inactiva)
+  Cuando el usuario abre la pantalla
+  Entonces ve 8 filas con botón "Ver" y ninguna es "Cubos (en obras)"
+
+CA3
+Escenario: semáforo de estación (datos de US-1 CA5 a CA7)
+  Dado que `GET /estaciones` devuelve una estación con semáforo "LLENA" y otra con semáforo "VACIA"
+  Cuando el usuario abre la pantalla
+  Entonces la primera muestra el texto "LLENA" y la segunda el texto "VACIA" junto a su indicador de color
+
+CA4
+Escenario: controles de filtro (datos de US-1 y US-3)
+  Dado los datos semilla
+  Cuando el usuario abre la pantalla
+  Entonces ve el selector "Tipo" con las opciones "Todos", "BICI" y "PATINETE", el selector "Estación" con "Todas" y las 8 estaciones activas, el campo "Batería ≥" y la casilla "Solo disponibles"
+
+CA5
+Escenario: filtrar por tipo y batería (datos de US-3 CA2)
+  Dado los datos semilla
+  Cuando el usuario elige Tipo "PATINETE", escribe 20 en "Batería ≥"
+  Entonces la pantalla consulta `GET /vehiculos?tipo=PATINETE&bateriaMin=20` y muestra 17 patinetes, de P-001 a P-017, sin P-018, P-019 ni P-020
+
+CA6
+Escenario: filtrar por estación y solo disponibles (datos de US-3 CA6)
+  Dado los datos semilla, donde B-060 está AVERIADO en "ST-08"
+  Cuando el usuario elige la estación "Acceso Camino de Vera" y marca "Solo disponibles"
+  Entonces la pantalla consulta `GET /vehiculos?estacionId=ST-08&soloDisponibles=true` y muestra 6 vehículos sin B-060
+
+CA7
+Escenario: botón Ver muestra la ficha (datos de US-2 CA1 y CA2)
+  Dado los datos semilla
+  Cuando el usuario pulsa "Ver" en la fila "Acceso Camino de Vera"
+  Entonces ve la ficha con 4 bicis, 2 patinetes y "Docks libres 9", y sus vehículos B-056, B-057, B-058, B-059, B-060, P-019 y P-020 en ese orden
+
+CA8
+Escenario: marca "batería baja" (datos de US-4 CA1 y CA2)
+  Dado los datos semilla, donde P-018 tiene batería 19 y P-017 tiene batería 20
+  Cuando el usuario ve los patinetes de "CPI" (P-018) y de "Área Deportiva" (P-017)
+  Entonces P-018 muestra la marca "batería baja" y P-017 no la muestra
+
+CA9
+Escenario: patinete con batería baja visible aunque no reservable (datos de US-4 CA3)
+  Dado los datos semilla, donde P-020 tiene batería 5
+  Cuando el usuario filtra por Tipo "PATINETE" sin batería mínima
+  Entonces P-020 aparece en la lista con la marca "batería baja"
+
+CA10
+Escenario: error al cargar estaciones
+  Dado que `GET /estaciones` falla (error de red o respuesta distinta de 200)
+  Cuando el usuario abre la pantalla
+  Entonces ve el aviso "No se pudieron cargar las estaciones" y la pantalla no se rompe
+
+Decisiones de la persona en la Puerta 1 (preguntas abiertas resueltas):
+- Los filtros alimentan una lista aparte de vehículos (`GET /vehiculos` con los filtros), debajo de la lista de estaciones, con el título "Vehículos". Al abrir la pantalla se carga sin filtros. Los filtros no afectan a las filas de estaciones.
+- "Batería ≥" está vacío por defecto; el 20 del wireframe es solo un ejemplo.
+- El selector "Usuario: Laia" de la cabecera pertenece a otras épicas y queda fuera de esta historia.
