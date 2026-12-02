@@ -2,14 +2,15 @@
 
 ## Mapa
 
-El comando `/ciclo <épica>` (`.claude/commands/ciclo.md`) orquesta el ciclo completo de una épica, desde las historias hasta abrir la PR. Las personas intervienen en tres puntos: aprobar las historias, aprobar la spec y fusionar la PR.
+El comando `/ciclo <id>` (`.claude/commands/ciclo.md`) orquesta el ciclo completo de una épica (`E1`…) o de un cambio de requisitos (`CR1`, `CR2`), desde las historias hasta abrir la PR. Las personas intervienen en tres puntos: aprobar las historias, aprobar la spec y fusionar la PR.
 
 ```mermaid
 flowchart LR
-    start(["👤 /ciclo EX.md"]) --> SC
+    start(["👤 /ciclo EX o CRn"]) --> SC
 
     subgraph REQ["Requisitos"]
-        EX[/"EX.md (épica)"/] --> SC
+        EX[/"EX.md (épica) o CRn.md (cambio)"/] --> SC
+        PREV[/"historias y specs existentes<br/>(solo modo CR)"/] -.-> SC
         g1[["redact-gherkin.skill"]] -.-> SC
         SC["story-creator<br/>Sonnet"] --> ST[/"Story.md"/]
         ST --> H1{"👤 DEV<br/>¿aprueba historias?"}
@@ -45,15 +46,30 @@ flowchart LR
 
 | Agente | Fase | Modelo | Entrada | Salida | Herramientas / skills | Puerta humana |
 |---|---|---|---|---|---|---|
-| `/ciclo` (orquestador) | — | modelo de la sesión (Sonnet) | id de la épica (`EX.md`) | ciclo completo hasta la PR abierta | Agent, WebFetch | lanzarlo y fusionar la PR al final |
-| story-creator | Requisitos | Sonnet | épica (`docs/epicas/EX.md`) | `Story.md` con historias y criterios Gherkin | `redact-gherkin.skill` | **DEV aprueba las historias**; si no, vuelve a story-creator |
-| story-publisher | Requisitos | Haiku | `Story.md` aprobado | issues de historia en GitHub | `open-issue.skill` | — (solo publica lo ya aprobado) |
-| spec-creator | Spec | Sonnet | issue de la historia | `Spec.md` | `create-spec.skill`, `modify-spec.skill` | **DEV aprueba la spec**; si no, vuelve a spec-creator |
+| `/ciclo` (orquestador) | — | modelo de la sesión (Sonnet) | id de la épica o del CR | ciclo completo hasta la PR abierta | Agent, WebFetch | lanzarlo y fusionar la PR al final |
+| story-creator | Requisitos | Sonnet | `docs/epicas/<id>.md` | `docs/trabajo/historias-<id>.md` con historias y criterios Gherkin | `redact-gherkin.skill` | **DEV aprueba las historias**; si no, vuelve a story-creator |
+| story-publisher | Requisitos | Haiku | historias aprobadas | issues de historia en GitHub | `open-issue.skill` | — (solo publica lo ya aprobado) |
+| spec-creator | Spec | Sonnet | issue de la historia | `docs/specs/<épica>-<id-historia>.md` | `create-spec.skill`, `modify-spec.skill` | **DEV aprueba la spec**; si no, vuelve a spec-creator |
 | test-creator | Calidad | Sonnet | `Spec.md` aprobada | fichero de tests (un test por criterio) | — | — |
 | code-writer | Implementación | Haiku | fichero de tests (y la spec) | ficheros de código | — | — |
 | code-reviewer | Calidad | Sonnet | spec, tests y código | APPROVED → abre la PR · Reject code → code-writer · la spec no se cumple → spec-creator | `open-pr.skill` | — (revisor independiente); la PR la fusiona una persona |
 
 Cada bucle de corrección (historias, spec y revisión de código) tiene un máximo de **2 vueltas**. Si se supera, el ciclo se para y pide ayuda a una persona.
+
+## Cambios de requisitos (modo CR)
+
+Un CR entra por el mismo `/ciclo` (`/ciclo CR1`), con los mismos agentes y las mismas puertas humanas. Solo cambia lo que hace cada paso:
+
+| Paso | Qué cambia en modo CR |
+|---|---|
+| Entrada | `CRn.md` se guarda íntegro en `docs/epicas/` sin tocar E0–E5. Se apunta el coste inicial (`budget.js report`). |
+| story-creator | Recibe además las épicas, historias y specs existentes. Marca cada historia como **nueva** o **modifica US-n**. |
+| story-publisher | Las nuevas crean issue. Las modificadas comentan el issue existente (`Afectada por CRn`) y reutilizan su número. |
+| spec-creator | Las modificadas usan `modify-spec.skill` sobre la spec existente, sin crear otra; las nuevas usan `create-spec.skill`. Primero cambia la spec y después el código. |
+| Rama | `crn-us-<n>-<slug>`, para no chocar con la rama original de la historia. |
+| test-creator | Ajusta los tests de los criterios que cambian y añade los nuevos, sin borrar los que siguen vigentes. |
+| code-writer y code-reviewer | Sin cambios. |
+| Final | Añade una sección `## CRn` a `docs/evidencias/cambios-requisitos.md`: historias, specs, PR, tests, vueltas de corrección y coste (final − inicial). |
 
 ## Por qué este diseño
 
@@ -61,6 +77,7 @@ Cada bucle de corrección (historias, spec y revisión de código) tiene un máx
 - **Puertas humanas donde un error sale más caro:** en las historias (qué se construye), en la spec (la fuente de verdad) y en el merge (lo que entra en `main`).
 - **Tests antes que código.** test-creator escribe los tests desde la spec y code-writer implementa contra ellos, de modo que el código no puede redefinir lo que se espera.
 - **Revisor independiente.** code-reviewer no escribe código y puede devolver el trabajo al código o a la spec, según dónde esté el fallo.
+- **Los cambios de requisitos no necesitan otro sistema.** Un CR recorre el mismo ciclo con las mismas puertas; solo cambia qué hace cada agente (modificar en lugar de crear). Así el sistema absorbe CR1 y CR2 sin rediseñarse, y cada CR queda trazado y con su coste.
 - **Modelo según la tarea:**
   - Sonnet donde hay que razonar: historias, spec, tests y revisión.
   - Haiku en tareas mecánicas o muy acotadas: publicar issues, e implementar contra tests ya escritos y con un revisor Sonnet detrás.
