@@ -43,7 +43,7 @@ Trabaja desde `docs/epicas/$ARGUMENTS.md`. Si no existe, descárgalo con WebFetc
 
 ## 2. Por cada historia (issue), en orden
 
-1. Usa el subagente `spec-creator` (Sonnet) con el número del issue.
+1. Usa el subagente `spec-creator` (Sonnet) con el número del issue. Deja la spec y el `design.md` del mismo change.
    La spec se crea con OpenSpec como delta de un change, en
    `openspec/changes/<change>/specs/<capacidad>/spec.md`. Pide al agente la ruta exacta y úsala
    en los pasos siguientes.
@@ -52,14 +52,14 @@ Trabaja desde `docs/epicas/$ARGUMENTS.md`. Si no existe, descárgalo con WebFetc
      (no crees otra), indicando qué cambia y por qué CR.
 
 2. 🚦 PUERTA HUMANA 2 — spec
-   Muestra la spec y PARA.
+   Muestra la spec y su `design.md` (los deja `spec-creator` en la misma pasada) y PARA.
    No sigas hasta que una persona escriba "APROBADO".
    Si no lo aprueba, vuelve a (1) con sus comentarios.
 
 3. Crea la rama de la historia desde `main` (si ya existe porque vienes de una vuelta atrás, cámbiate a ella):
    `git checkout -b us-<n>-<slug>` *(modo CR: `$ARGUMENTS-us-<n>-<slug>`, en minúsculas)*.
 
-4. Usa el subagente `test-creator` (Sonnet) con la ruta de la spec aprobada.
+4. Usa el subagente `test-creator` (Sonnet) con las rutas de la spec aprobada y de su `design.md`.
    Escribe los ficheros de test (un test por criterio, `[US-<n>] CA<m>` en el nombre) y devuelve sus rutas.
    *(modo CR)* Ajusta los tests de los criterios que cambian y añade los nuevos; no borres tests de
    criterios que siguen vigentes. Pásale también las rutas de los tests existentes y de `docs/epicas/$ARGUMENTS.md`.
