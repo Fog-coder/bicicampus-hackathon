@@ -33,7 +33,7 @@ Si la historia tiene criterios de ambas capas, un fichero en cada carpeta. Termi
 
 ```
 ESTADO: TESTS CREADOS
-FICHERO: <ruta>
+FICHERO: <ruta>        # una o más líneas FICHERO (API y/o UI)
 CRITERIOS:
 CA1 → [US-<n>] CA1 <texto del test>
 MODIFICADOS: CA2, CA3        # solo en modo CR o corrección
@@ -52,7 +52,7 @@ CA<m>: <qué falta en la spec>
 - Escribe solo en `apps/api/test/` y `apps/web/src/test/`. Nunca fuera de esas dos carpetas.
 - Tests de UI: sin instalar paquetes, con `afterEach(cleanup)` y `fetch` mockeado con los contratos del `design.md` (receta en `write-tests`).
 - Escribe un único `it` por `CA<m>` y un `expect` concreto por cada `THEN`.
-- Inyecta el reloj (`now: Date`) y expresa los importes en céntimos.
+- En API inyecta el reloj (`now: Date`) y expresa los importes en céntimos enteros; en UI comprueba los importes en euros con coma decimal (`2,50 €`).
 - En modo CR o corrección edita solo los `CA<m>` afectados y conserva el resto.
 - Modo CR: `ADDED` → `it` nuevo; `MODIFIED` → reescribe el `it` de ese `CA<m>`; `REMOVED` (requisito o escenario) → borra su `it` y lístalo en `OBSOLETOS` con el motivo. Si un test existente contradice un escenario `ADDED`/`MODIFIED` del delta, también es obsoleto.
 - Si un hallazgo del code-reviewer contradice la spec, responde `BLOQUEADO` para ese `CA<m>`.
@@ -69,5 +69,5 @@ CA<m>: <qué falta en la spec>
 
 - Cada `CA<m>` de la spec tiene exactamente un `it` con su id en el nombre, y ningún `it` corresponde a un criterio retirado.
 - Todo `THEN` tiene un `expect` sobre un valor concreto.
-- Todo test ejecuta código real del proyecto, sin `skip`, `todo` ni mocks que lo hagan pasar sin implementación.
+- Todo test ejecuta código real del proyecto, sin `skip`, `todo` ni mocks que lo hagan pasar sin implementación (en UI solo se mockea `fetch`).
 - El mensaje final tiene el formato de Salidas.

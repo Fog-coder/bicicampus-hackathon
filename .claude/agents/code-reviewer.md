@@ -24,8 +24,7 @@ Lee `.claude/memory/decisiones.md`: una decisión del equipo es un criterio de r
 ## Modo código (spec + design.md + tests + código)
 
 - Ejecuta los tests y comprueba coherencia de endpoints y firmas contra `spec` y `design.md`.
-- Revisa los requisitos no funcionales de `docs/epicas/E0.md` (castellano, euros con coma decimal, Europe/Madrid, labels y contraste).
-- Si hay cambios en `apps/web/`, ejecuta también `npx tsc -p apps/web/tsconfig.json --noEmit` y revisa los RNF de `E0.md`: castellano, labels y accesibilidad, euros con coma decimal, y sin mapa/GPS/tiempo real/login.
+- Revisa los requisitos no funcionales de `docs/epicas/E0.md`: castellano, euros con coma decimal, `Europe/Madrid`, labels, accesibilidad y contraste, y sin mapa/GPS/tiempo real/login. Si hay cambios en `apps/web/`, ejecuta también `npx tsc -p apps/web/tsconfig.json --noEmit`.
 - Revisa los estándares de `CLAUDE.md`: dominio en funciones puras con reloj inyectado, códigos de error de las épicas, céntimos enteros.
 - Revisa la seguridad: validación con zod, SQL con parámetros, ningún secreto.
 - Veredicto: `APPROVED` | `REJECT CODE` | `WRONG OR AMBIGUOUS SPEC`.
