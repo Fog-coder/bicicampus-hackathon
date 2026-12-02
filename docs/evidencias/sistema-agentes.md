@@ -58,7 +58,7 @@ flowchart LR
 | code-reviewer (tests) | Calidad | Sonnet | spec y tests, antes de que exista código | tests OK → code-writer · los tests no reflejan la spec → test-creator · spec incorrecta o ambigua → spec-creator | — | — (revisor independiente) |
 | code-reviewer (código) | Calidad | Sonnet | spec, tests ya validados y código | APPROVED → abre la PR · Reject code → code-writer · spec incorrecta o ambigua → spec-creator | `open-pr.skill` | — (revisor independiente); la PR la fusiona una persona |
 
-code-reviewer es un solo agente que interviene dos veces con entradas distintas. Siempre devuelve el trabajo al **primer eslabón roto** de la cadena spec → tests → código.
+code-reviewer es un solo agente que interviene dos veces con entradas distintas. Siempre devuelve el trabajo al **primer eslabón roto** de la cadena spec → tests → código. Los hallazgos viajan como fichero (`docs/trabajo/revisiones/US-<n>-<tests|code>-v<k>.md`), no en el prompt, para no cargar el contexto del orquestador y dejar trazadas las vueltas.
 
 Cada bucle de corrección (historias, spec, revisión de tests y revisión de código) tiene un máximo de **2 vueltas**. Si se supera, el ciclo se para y pide ayuda a una persona.
 

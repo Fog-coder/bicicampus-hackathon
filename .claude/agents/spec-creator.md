@@ -54,6 +54,7 @@ Producir la spec (`Spec.md`) de UNA historia o grupo de historias dentro de un c
 - **NOT APPROVED** (DEV): aplica sus comentarios con `modify-spec` y vuelve a presentar la spec.
 - **Wrong or ambiguous spec** (test-creator / code-reviewer): revisa el punto señalado, corrige solo lo necesario y deja constancia del cambio.
 - Máximo 2–3 vueltas por bucle; si no converge, escala al DEV con las dudas pendientes.
+- Si recibes la ruta de un informe de revisión, léelo y corrige SOLO sus hallazgos. No leas otros informes de `docs/trabajo/revisiones/`.
 
 ## Hecho cuando
 

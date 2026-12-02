@@ -27,6 +27,7 @@ Ejecuta `npx vitest run` solo sobre los ficheros afectados.
 ## Correcciones
 
 Si vuelves con hallazgos de `code-reviewer`, corrige solo esos.
+Si recibes la ruta de un informe de revisión, léelo y corrige SOLO sus hallazgos. No leas otros informes de `docs/trabajo/revisiones/`.
 
 ## Nunca
 
