@@ -5,13 +5,14 @@ description: Receta para convertir los escenarios Gherkin (criterios de aceptaci
 
 # Escribir tests desde los criterios de la spec
 
-La spec aprobada es la única fuente de verdad. Cada escenario `#### Scenario:` es un criterio `CA<m>`, numerado por orden de aparición. Cada `CA<m>` produce exactamente un `it`.
+La spec aprobada es la única fuente de verdad. Cada escenario `#### Scenario:` es un criterio. Su id es el que lleva literalmente en el título (`[US-<n>] CA<m> …`), nunca un número por orden de aparición: en un delta `MODIFIED` el orden cambia. Cada `CA<m>` produce exactamente un `it`.
 
 ## Fichero
 
 - Ruta: `apps/api/test/<épica>-us-<n>.test.ts` (ejemplo: `e2-us-7.test.ts`), uno por historia.
 - Un `describe('[US-<n>] <título de la historia>')` y dentro un `it('[US-<n>] CA<m> <texto>')` por criterio.
-- Modo CR o corrección: edita solo los `CA<m>` afectados y conserva los demás.
+- Modo corrección: edita solo los `CA<m>` afectados y conserva los demás.
+- Modo CR (la spec es un delta): `ADDED` → `it` nuevo; `MODIFIED` → reescribe el `it` del mismo `CA<m>`; `REMOVED` → borra el `it` y repórtalo como obsoleto. Un test existente que contradice un escenario del delta también es obsoleto.
 
 ## Nombres
 
