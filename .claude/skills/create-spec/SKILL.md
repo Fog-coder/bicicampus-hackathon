@@ -9,6 +9,7 @@ Crea la spec de una capacidad nueva como **delta** dentro de un change de OpenSp
 **Límite**: solo artefactos de planificación. No toques código, tests, `docs/epicas/`, `.claude/settings.json`, hooks, workflows ni `.git/**`. No publiques issues ni hagas commit/push.
 
 ## Entrada
+
 - Número del issue de la historia (`#<n>`) o su ruta. Si falta, pídelo.
 - Épica de origen (`Parte de la épica <ID>` en el cuerpo del issue) → `docs/epicas/<ID>.md`.
 
@@ -37,13 +38,16 @@ Crea la spec de una capacidad nueva como **delta** dentro de un change de OpenSp
      ## ADDED Requirements
 
      ### Requirement: <nombre corto de la regla>
+
      El sistema DEBE <comportamiento comprobable>. (Origen: <ÉPICA>, [US-<n>])
 
      #### Scenario: [US-<n>] CA<k> <qué se comprueba>
+
      - **Dado** <estado inicial>
      - **Cuando** <acción>
      - **Entonces** <resultado observable>
      ```
+
    - Un `Requirement` por regla de negocio; al menos un `Scenario` por criterio de aceptación de la historia, con su id `[US-<n>] CA<k>` en el título (el test lo reutiliza en su nombre).
    - Incluye casos de error: HTTP `409`/`422` con `{ code, message }` y los **códigos exactos de la épica**.
    - Reglas expresadas de forma que se puedan implementar como funciones puras con `now` inyectado; horas en `Europe/Madrid`; importes en céntimos enteros.
@@ -58,4 +62,5 @@ Crea la spec de una capacidad nueva como **delta** dentro de un change de OpenSp
    - Lo ambiguo no se supone: añade al final `## Preguntas abiertas` en la spec, marca los escenarios afectados como **BLOQUEADO** y devuélvelas al DEV.
 
 ## Salida
+
 Resumen corto para la revisión del DEV: ruta del change y de la spec, criterios cubiertos (tabla criterio → escenario), decisiones tomadas y preguntas abiertas. Termina pidiendo su aprobación: **no te apruebes a ti mismo** ni pases a tests.
