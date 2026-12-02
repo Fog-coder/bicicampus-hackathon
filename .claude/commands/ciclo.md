@@ -97,6 +97,15 @@ Trabaja desde `docs/epicas/$ARGUMENTS.md`. Si no existe, descárgalo con WebFetc
 
 No fusiones nunca la PR: la fusiona una persona con el CI en verde.
 
+Actualiza la memoria (`.claude/memory/`, ver su README: una línea por entrada, solo añadir, con fecha y enlace)
+y súbela a la PR ya abierta: commit `docs(memoria): US-<n>` en la rama de la historia y `git push`
+(pide confirmación). Así la memoria entra en la rama base con la propia historia:
+- `decisiones.md`: cada decisión que una persona tomó en una puerta (comentarios de "no aprobado" que fijan
+  alcance o diseño) y cada pregunta abierta de la spec que se resolvió.
+- `glosario.md`: cada tabla, endpoint o capacidad de OpenSpec nueva que introdujo la spec aprobada.
+- `lecciones.md`: cada vuelta de corrección (de los informes de `docs/trabajo/revisiones/`) que se debió a un
+  fallo del sistema de agentes y no de la historia, y cada BLOQUEADO o error de herramienta.
+
 Resume en 5 líneas: historias cerradas, PR abiertas, vueltas de corrección usadas en cada bucle
 (cuéntalas con los informes de `docs/trabajo/revisiones/`) y qué quedó pendiente o escalado a una persona.
 

@@ -14,6 +14,8 @@ Recibes rutas de fichero; léelas tú.
 - Comprueba que los tests fallan sin código: un test que pasa sin código no prueba nada.
 - Veredicto: `TESTS OK` | `TESTS DO NOT MATCH SPEC` | `WRONG OR AMBIGUOUS SPEC`.
 
+Lee `.claude/memory/decisiones.md`: una decisión del equipo es un criterio de revisión más.
+
 ## Modo código (spec + tests + código)
 
 - Ejecuta los tests.
