@@ -12,7 +12,7 @@ No implementes nada tú: delega en los subagentes y pásales RUTAS de fichero, n
    se fusionan en ella y la épica entera pasa a `develop` o `main` al terminar.
 2. `develop`.
 3. `main`.
-Pásale siempre la rama base a code-reviewer en (5) y (7): la usa para comprobar el alcance y `open-pr` para abrir la PR.
+Pásale siempre la rama base a code-reviewer en (5) y (7): la necesita para comprobar el alcance y para `open-pr`.
 `develop` solo existe mientras GitHub Actions no funciona: integra el trabajo hasta que se pueda pasar a `main` con el CI.
 
 Cada bucle de corrección tiene un máximo de 2 vueltas. Si se supera, PARA y pide ayuda a una persona.
@@ -51,9 +51,8 @@ Trabaja desde `docs/epicas/$ARGUMENTS.md`. Si no existe, descárgalo con WebFetc
 
 ## 2. Por cada historia (issue), en orden
 
-
 1. Usa el subagente `spec-creator` (Sonnet) con el número del issue.
-   Deja la spec en un change de OpenSpec por historia: `openspec/changes/us-<n>-<slug>/specs/<capacidad>/spec.md`.
+   Deja la spec y su `design.md` en un change de OpenSpec por historia: `openspec/changes/us-<n>-<slug>/specs/<capacidad>/spec.md`.
    Apunta la ruta del change y de la spec: son las que pasas a los demás agentes.
    - Historia nueva → skill `create-spec`.
    - *(modo CR)* Historia que modifica US-<n> → skill `modify-spec` sobre la spec existente

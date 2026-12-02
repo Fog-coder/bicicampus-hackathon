@@ -59,7 +59,7 @@ Crea la spec de una capacidad nueva como **delta** dentro de un change de OpenSp
    - Sección obligatoria **`## Interfaz y datos de prueba`**, de donde `test-creator` saca los nombres:
      - **Endpoints**: método, ruta bajo `/api`, cuerpo de entrada y de respuesta.
      - **Funciones puras** de `apps/api/src/domain/`: fichero, nombre y firma (con `now: Date`).
-     - **Datos de partida**: ids concretos de las filas sembradas (usuarios, vehículos, estaciones…) que usa cada escenario y cómo montar la app en test (`createApp(openDb(':memory:'))`).
+     - **Datos de partida**: ids concretos de las filas sembradas (usuarios, vehículos, estaciones…) que usa cada escenario (sobre el estado semilla de `seed(db)`) y la hora fija del reloj de cada escenario, con su desfase de Madrid. Cómo montar la app lo dice la skill `write-tests`: no lo repitas.
    - El design no añade ni cambia comportamiento: todo lo que dice debe poder trazarse a un escenario de la spec. Si necesitas decidir algo que la spec no dice, no lo decidas: va a `## Preguntas abiertas`.
 
 6. **Validar**
