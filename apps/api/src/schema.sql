@@ -1,0 +1,1 @@
+-- Vacío: las tablas llegan con las historias de E1.
