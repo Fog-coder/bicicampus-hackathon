@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import type Database from 'better-sqlite3';
 import { z } from 'zod';
-import { filtrarVehiculos, type Vehiculo } from '../domain/vehiculos.js';
+import { evaluarBateria, filtrarVehiculos, type Vehiculo } from '../domain/vehiculos.js';
 
 const schemaQuery = z.object({
   tipo: z.enum(['BICI', 'PATINETE']).optional(),
@@ -26,7 +26,12 @@ export function vehiculosRouter(db: Database.Database) {
         'SELECT v.id, v.tipo, v.estacion_id AS estacionId, v.estado, v.bateria FROM vehiculo v JOIN estacion e ON e.id = v.estacion_id WHERE e.activa = 1',
       )
       .all() as Vehiculo[];
-    res.json(filtrarVehiculos(vehiculos, p.data));
+    // Bicis (bateria null) no tienen batería: reservables, sin marca.
+    const anotados = filtrarVehiculos(vehiculos, p.data).map((v) => ({
+      ...v,
+      ...(v.bateria === null ? { reservable: true, marca: null } : evaluarBateria(v.bateria)),
+    }));
+    res.json(anotados);
   });
   return router;
 }
