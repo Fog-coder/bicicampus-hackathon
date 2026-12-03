@@ -13,7 +13,7 @@ import {
   type CodigoErrorDesbloqueo,
   type CodigoErrorDevolucion,
 } from '../domain/prestamos.js';
-import { calcularImporteBase } from '../domain/tarifas.js';
+import { bonoVigente, calcularImporte, type TipoBono } from '../domain/tarifas.js';
 import { estaBloqueado } from '../domain/usuarios.js';
 import type { EstadoVehiculo, TipoVehiculo } from '../domain/estaciones.js';
 
@@ -254,9 +254,12 @@ export function prestamosRouter(db: Database.Database, now: Reloj) {
       .prepare('SELECT tipo, bateria FROM vehiculo WHERE id = ?')
       .get(prestamo.vehiculo_id) as { tipo: TipoVehiculo; bateria: number | null };
     const bateria = bateriaTrasDevolucion(vehiculoFila.tipo, vehiculoFila.bateria, minutos);
-    const importeCent = calcularImporteBase(vehiculoFila.tipo, minutos);
+    const bonos = db
+      .prepare('SELECT tipo, desde, hasta FROM bono WHERE usuario_id = ?')
+      .all(prestamo.usuario_id) as { tipo: TipoBono; desde: string; hasta: string }[];
+    const bonoAplicado = bonoVigente(bonos, inicio);
+    const importeCent = calcularImporte(vehiculoFila.tipo, minutos, bonoAplicado);
     const recargoCent = 0;
-    const bonoAplicado = null;
 
     const devolver = db.transaction(() => {
       db.prepare(

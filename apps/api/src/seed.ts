@@ -25,6 +25,11 @@ const USUARIOS: [id: string, nombre: string, rol: 'USUARIO' | 'OPERARIO' | 'GEST
   ['u4', 'Pau Gisbert', 'OPERARIO'],
   ['u5', 'Joan Martí', 'GESTOR'],
 ];
+// Bonos de demo (US-20): BON-01 u2 PLUS; BON-02 u3 BASICO caducado el 30-nov. u1 no tiene bono.
+const BONOS: [id: string, usuarioId: string, tipo: 'BASICO' | 'PLUS', desde: string, hasta: string][] = [
+  ['BON-01', 'u2', 'PLUS', '2026-11-15', '2026-12-14'],
+  ['BON-02', 'u3', 'BASICO', '2026-11-01', '2026-11-30'],
+];
 // Zonas de CR1 (US-12).
 const ZONAS: [id: string, nombre: string, tipo: 'LIBRE' | 'PROHIBIDA'][] = [
   ['Z-01', 'Explanada del Ágora', 'LIBRE'],
@@ -39,9 +44,13 @@ export function seed(db: Database.Database) {
   );
   const insUsuario = db.prepare('INSERT OR IGNORE INTO usuario (id, nombre, rol) VALUES (?, ?, ?)');
   const insZona = db.prepare('INSERT OR IGNORE INTO zona (id, nombre, tipo) VALUES (?, ?, ?)');
+  const insBono = db.prepare(
+    'INSERT OR IGNORE INTO bono (id, usuario_id, tipo, desde, hasta) VALUES (?, ?, ?, ?, ?)',
+  );
   const cargar = db.transaction(() => {
     for (const [id, nombre, rol] of USUARIOS) insUsuario.run(id, nombre, rol);
     for (const [id, nombre, tipo] of ZONAS) insZona.run(id, nombre, tipo);
+    for (const [id, usuarioId, tipo, desde, hasta] of BONOS) insBono.run(id, usuarioId, tipo, desde, hasta);
     let nBici = 0;
     let nPatinete = 0;
     for (const [id, nombre, capacidad, bicis, patinetes, activa] of ESTACIONES) {
