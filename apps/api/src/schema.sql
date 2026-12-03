@@ -39,7 +39,10 @@ CREATE TABLE IF NOT EXISTS prestamo (
   fin TEXT,
   minutos INTEGER,
   estado TEXT NOT NULL CHECK (estado IN ('EN_CURSO','FINALIZADO')),
-  excedido INTEGER NOT NULL DEFAULT 0 CHECK (excedido IN (0,1))
+  excedido INTEGER NOT NULL DEFAULT 0 CHECK (excedido IN (0,1)),
+  importe_cent INTEGER,
+  recargo_cent INTEGER,
+  bono_aplicado TEXT
 );
 
 CREATE TABLE IF NOT EXISTS zona (

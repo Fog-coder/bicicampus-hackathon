@@ -13,6 +13,7 @@ import {
   type CodigoErrorDesbloqueo,
   type CodigoErrorDevolucion,
 } from '../domain/prestamos.js';
+import { calcularImporteBase } from '../domain/tarifas.js';
 import { estaBloqueado } from '../domain/usuarios.js';
 import type { EstadoVehiculo, TipoVehiculo } from '../domain/estaciones.js';
 
@@ -253,11 +254,14 @@ export function prestamosRouter(db: Database.Database, now: Reloj) {
       .prepare('SELECT tipo, bateria FROM vehiculo WHERE id = ?')
       .get(prestamo.vehiculo_id) as { tipo: TipoVehiculo; bateria: number | null };
     const bateria = bateriaTrasDevolucion(vehiculoFila.tipo, vehiculoFila.bateria, minutos);
+    const importeCent = calcularImporteBase(vehiculoFila.tipo, minutos);
+    const recargoCent = 0;
+    const bonoAplicado = null;
 
     const devolver = db.transaction(() => {
       db.prepare(
-        `UPDATE prestamo SET estado = 'FINALIZADO', fin = ?, estacion_destino_id = ?, minutos = ?, excedido = ? WHERE id = ?`,
-      ).run(fin, estacionId, minutos, excedido ? 1 : 0, prestamoId);
+        `UPDATE prestamo SET estado = 'FINALIZADO', fin = ?, estacion_destino_id = ?, minutos = ?, excedido = ?, importe_cent = ?, recargo_cent = ?, bono_aplicado = ? WHERE id = ?`,
+      ).run(fin, estacionId, minutos, excedido ? 1 : 0, importeCent, recargoCent, bonoAplicado, prestamoId);
       db.prepare(`UPDATE vehiculo SET estado = 'DISPONIBLE', estacion_id = ?, bateria = ? WHERE id = ?`).run(
         estacionId,
         bateria,
@@ -278,6 +282,9 @@ export function prestamosRouter(db: Database.Database, now: Reloj) {
       minutos,
       estado: 'FINALIZADO',
       excedido,
+      importeCent,
+      recargoCent,
+      bonoAplicado,
     });
   });
 
