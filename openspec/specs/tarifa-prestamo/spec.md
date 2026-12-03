@@ -8,9 +8,9 @@ TBD - created by archiving change us-19-importe-prestamo. Update Purpose after a
 
 ### Requirement: Importe estándar del préstamo al devolver (R1)
 
-Convenciones (origen: épica E3, historia [US-19], issue #60): el reloj es `now` inyectado; horas en `Europe/Madrid` (el 1-dic-2026 es UTC+1); salvo que un escenario diga otra cosa, el reloj está en martes 1-dic-2026 09:50 (`2026-12-01T08:50:00.000Z`) y el estado es el de `seed(db)` de E1 más la fila `prestamo` PRE-T1 del design; u1 actúa con la cabecera `X-Usuario-Id`; importes en céntimos enteros; devolución en `ST-05` (activa, con docks libres).
+Convenciones (origen: épica E3, historias [US-19], issue #60, y [US-20], issue #61): el reloj es `now` inyectado; horas en `Europe/Madrid` (el 1-dic-2026 es UTC+1); salvo que un escenario diga otra cosa, el reloj está en martes 1-dic-2026 09:50 (`2026-12-01T08:50:00.000Z`) y el estado es el de `seed(db)` de E1 más la fila `prestamo` PRE-T1 del design; u1 actúa con la cabecera `X-Usuario-Id`; importes en céntimos enteros; devolución en `ST-05` (activa, con docks libres).
 
-El sistema MUST, ante `POST /api/prestamos/:id/devolver` con éxito (spec `devolucion-vehiculo`), calcular `minutos` como en esa spec (duración `fin - inicio` redondeada hacia arriba al minuto) y después `importeCent` con la tarifa estándar sobre esos `minutos`, guardarlo en la fila `prestamo` y devolverlo en el Prestamo de la respuesta 200 junto con `recargoCent` y `bonoAplicado`. En esta historia `recargoCent` = 0 y `bonoAplicado` = `null` (bono, tope y recargo son de [US-20], [US-21] y [US-22]). La tarifa estándar es: para `BICI`, 0 céntimos si `minutos` <= 30 y, si no, 50 céntimos por cada bloque de 15 minutos o fracción de los minutos que superan 30, es decir `50 * ceil((minutos - 30) / 15)`; para `PATINETE`, `50 + 15 * minutos`. El cálculo se expresa en la función pura `calcularImporteBase(tipo, minutos)`. (Origen: E3 tabla "Tarifas", R1, [US-19])
+El sistema MUST, ante `POST /api/prestamos/:id/devolver` con éxito (spec `devolucion-vehiculo`), calcular `minutos` como en esa spec (duración `fin - inicio` redondeada hacia arriba al minuto) y después `importeCent` sobre esos `minutos`, guardarlo en la fila `prestamo` y devolverlo en el Prestamo de la respuesta 200 junto con `recargoCent` y `bonoAplicado`. En esta historia `recargoCent` = 0 (tope y recargo son de [US-21] y [US-22]); `bonoAplicado` es `null` cuando el titular no tiene bono vigente al inicio del préstamo (requisito "Bono vigente al inicio del préstamo (R2)"). Sin bono, la tarifa estándar es: para `BICI`, 0 céntimos si `minutos` <= 30 y, si no, 50 céntimos por cada bloque de 15 minutos o fracción de los minutos que superan 30, es decir `50 * ceil((minutos - 30) / 15)`; para `PATINETE`, `50 + 15 * minutos`. El cálculo estándar se expresa en la función pura `calcularImporteBase(tipo, minutos)`. (Origen: E3 tabla "Tarifas", R1, [US-19])
 
 #### Scenario: [US-19] CA1 bici dentro de los 30 minutos gratis
 
@@ -53,3 +53,57 @@ El sistema MUST, ante `POST /api/prestamos/:id/devolver` con éxito (spec `devol
 - **GIVEN** la función pura `calcularImporteBase`
 - **WHEN** se llama con `('PATINETE', 1)`, `('PATINETE', 10)` y `('PATINETE', 60)`
 - **THEN** devuelve 65, 200 y 950 respectivamente
+
+### Requirement: Bono vigente al inicio del préstamo (R2)
+
+Convenciones (origen: épica E3, historia [US-20], issue #61): las de `Importe estándar del préstamo al devolver (R1)`; datos de partida en el `design.md` del change. Los bonos salen de la tabla `bono` (`id`, `usuario_id`, `tipo` `BASICO`/`PLUS`, `desde`, `hasta` en `YYYY-MM-DD`); `seed(db)` carga `BON-01` (u2, `PLUS`, `2026-11-15` a `2026-12-14`) y `BON-02` (u3, `BASICO`, `2026-11-01` a `2026-11-30`); u1 no tiene bono.
+
+El sistema MUST, al devolver con éxito un préstamo (`POST /api/prestamos/:id/devolver`), buscar el bono del titular del préstamo (`prestamo.usuario_id`) vigente en el día de `prestamo.inicio` en `Europe/Madrid`, no en el de la devolución: un bono está vigente si `desde` <= día de `inicio` <= `hasta`, ambos incluidos. Con ese bono, `importeCent` se calcula así: `BICI` con `BASICO` o `PLUS`, 60 minutos gratis y 50 céntimos por cada bloque de 15 minutos o fracción de los que superan 60 (`50 * ceil(max(0, minutos - 60) / 15)`); `PATINETE` con `PLUS`, el importe de `calcularImporteBase` por 50 %, redondeado al céntimo con `.5` hacia arriba; `PATINETE` con `BASICO`, igual que sin bono. `bonoAplicado` es el `tipo` del bono vigente al inicio (`"BASICO"` o `"PLUS"`) siempre que haya uno, aunque no cambie el importe (p. ej. `BASICO` en patinete); es `null` si no hay bono vigente al inicio. El importe y `bonoAplicado` se guardan en `importe_cent` y `bono_aplicado` de la fila y se devuelven en el Prestamo de la respuesta 200. Se expresa en las funciones puras `bonoVigente(bonos, inicio)` y `calcularImporte(tipo, minutos, bono)` (`domain/tarifas.ts`). (Origen: E3 tabla "Bono", R1, R2, [US-20])
+
+#### Scenario: [US-20] CA1 Bono Plus en bici
+
+- **GIVEN** la fila PRE-T1 de u2 sobre B-001 con `inicio` `2026-12-01T07:20:00.000Z` (90 minutos hasta el reloj)
+- **WHEN** u2 hace `POST /api/prestamos/PRE-T1/devolver` con `{ "estacionId": "ST-05" }` y cabecera `X-Usuario-Id: u2`
+- **THEN** la respuesta es 200 con `minutos = 90`, `importeCent = 100` (60 gratis, 30 extra = 2 bloques) y `bonoAplicado = "PLUS"`; y la fila PRE-T1 tiene `importe_cent = 100` y `bono_aplicado = 'PLUS'`
+
+#### Scenario: [US-20] CA2 Bono Plus en patinete
+
+- **GIVEN** la fila PRE-T1 de u2 sobre P-001 con `inicio` `2026-12-01T08:40:00.000Z` (10 minutos)
+- **WHEN** u2 hace `POST /api/prestamos/PRE-T1/devolver` con `{ "estacionId": "ST-05" }`
+- **THEN** la respuesta es 200 con `minutos = 10`, `importeCent = 100` (200 x 50 %) y `bonoAplicado = "PLUS"`
+
+#### Scenario: [US-20] CA3 Bono Básico en bici
+
+- **GIVEN** la fila `bono` `BON-T1` (u1, `BASICO`, `2026-11-20` a `2026-12-19`) y la fila PRE-T1 de u1 sobre B-001 con `inicio` `2026-12-01T07:50:00.000Z` (60 minutos)
+- **WHEN** u1 hace `POST /api/prestamos/PRE-T1/devolver` con `{ "estacionId": "ST-05" }`
+- **THEN** la respuesta es 200 con `minutos = 60`, `importeCent = 0` y `bonoAplicado = "BASICO"`
+
+#### Scenario: [US-20] CA4 Bono Básico no cambia el patinete
+
+- **GIVEN** `BON-T1` como en CA3, la fila PRE-T1 de u1 sobre P-001 con `inicio` `2026-12-01T08:40:00.000Z` (10 minutos) y, como control, la fila PRE-T2 de u2 sobre P-002 con el mismo `inicio`
+- **WHEN** u1 devuelve PRE-T1 y u2 devuelve PRE-T2 con `POST /api/prestamos/:id/devolver` y `{ "estacionId": "ST-05" }`
+- **THEN** PRE-T1 responde 200 con `minutos = 10`, `importeCent = 200` y `bonoAplicado = "BASICO"`; y el control PRE-T2 responde 200 con `importeCent = 100` y `bonoAplicado = "PLUS"`
+
+#### Scenario: [US-20] CA5 bono caducado
+
+- **GIVEN** la fila PRE-T1 de u3 sobre B-001 con `inicio` `2026-12-01T07:50:00.000Z` (60 minutos; el bono `BON-02` de u3 acabó el 2026-11-30) y, como control, la fila PRE-T2 de u2 sobre B-002 con el mismo `inicio`
+- **WHEN** u3 devuelve PRE-T1 y u2 devuelve PRE-T2 con `POST /api/prestamos/:id/devolver` y `{ "estacionId": "ST-05" }`
+- **THEN** PRE-T1 responde 200 con `importeCent = 100` y `bonoAplicado = null`; y la fila PRE-T1 tiene `bono_aplicado = NULL`; y el control PRE-T2 responde 200 con `importeCent = 0` y `bonoAplicado = "PLUS"`
+
+#### Scenario: [US-20] CA6 manda el bono vigente al inicio, no a la devolución
+
+- **GIVEN** el reloj en `2026-12-15T00:20:00.000Z` (01:20 Madrid del 15-dic) y la fila PRE-T1 de u2 sobre B-001 con `inicio` `2026-12-14T22:50:00.000Z` (23:50 Madrid del 14-dic, último día de `BON-01`; 90 minutos)
+- **WHEN** u2 hace `POST /api/prestamos/PRE-T1/devolver` con `{ "estacionId": "ST-05" }`
+- **THEN** la respuesta es 200 con `minutos = 90`, `importeCent = 100` y `bonoAplicado = "PLUS"` (sin bono serían 200: 60 minutos extra = 4 bloques)
+
+#### Scenario: [US-20] CA7 el bono cubre desde `desde` hasta `hasta`, ambos incluidos
+
+- **GIVEN** el reloj en `2026-11-15T01:00:00.000Z`; la fila PRE-T1 de u2 sobre B-001 con `inicio` `2026-11-14T23:30:00.000Z` (00:30 Madrid del 15-nov = `desde` de `BON-01`; 90 minutos) y, como control, la fila PRE-T2 de u2 sobre B-002 con `inicio` `2026-11-14T22:59:00.000Z` (23:59 Madrid del 14-nov, un día antes de `desde`; 121 minutos)
+- **WHEN** u2 devuelve PRE-T1 y PRE-T2 con `POST /api/prestamos/:id/devolver` y `{ "estacionId": "ST-05" }`
+- **THEN** PRE-T1 responde 200 con `bonoAplicado = "PLUS"` e `importeCent = 100`; y el control PRE-T2 responde 200 con `bonoAplicado = null` e `importeCent = 350` (91 minutos extra = 7 bloques)
+
+#### Scenario: [US-20] CA8 redondeo del descuento al céntimo, .5 hacia arriba
+
+- **GIVEN** la fila PRE-T1 de u2 sobre P-001 con `inicio` `2026-12-01T08:39:00.000Z` (11 minutos; importe sin bono 215)
+- **WHEN** u2 hace `POST /api/prestamos/PRE-T1/devolver` con `{ "estacionId": "ST-05" }`
+- **THEN** la respuesta es 200 con `minutos = 11`, `importeCent = 108` y `bonoAplicado = "PLUS"`; y la fila PRE-T1 tiene `importe_cent = 108`
