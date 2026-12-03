@@ -5,7 +5,7 @@ Cada persona ejecuta `node .claude/hooks/budget.js report` en su máquina y aña
 | Persona | Total $ de 50 $ | Fecha | Qué hizo en su máquina |
 |---|---|---|---|
 | Ballenarcas | 8,48 | 2026-12-02 | E1 completa con `/ciclo` (US-1 a US-5, incluida la pantalla) y el diseño de agentes en la sesión del CLI |
-| Ballenarcas | 18,60 | 2026-12-03 | CR1 completo (US-12 a US-17, 8,77 $), E3 US-19 a US-22 y E4 US-26 a US-29, todo con `/ciclo` (otra máquina; el contador se reinició varias veces, ver `coste-por-epica.md`) |
+| Ballenarcas | 18,60 | 2026-12-03 | CR1 completo (US-12 a US-17, 8,77 $), E3 US-19 a US-22 y E4 US-26 a US-28, todo con `/ciclo` (US-29 no llegó a main a tiempo) (otra máquina; el contador se reinició varias veces, ver `coste-por-epica.md`) |
 | _(resto del equipo)_ | | | |
 
 `budget.js` solo cuenta las sesiones del CLI. Los arreglos del sistema de agentes hechos desde la app de escritorio (PR #37 y #40) no aparecen aquí.
