@@ -8,7 +8,7 @@ TBD - created by archiving change us-3-buscar-vehiculos. Update Purpose after ar
 
 ### Requirement: Listar vehículos de estaciones activas
 
-`GET /vehiculos` (montado bajo `/api`, ver api-base; ruta real `GET /api/vehiculos`) DEBE responder 200 con un array JSON (sin envoltorio) de vehículos. Cada elemento DEBE tener los campos `id`, `tipo`, `estacionId`, `estado`, `bateria` (`null` en bicis), más los campos `reservable` y `marca` definidos en el requisito «Reservabilidad y marca de batería baja». Solo DEBEN aparecer vehículos cuya estación tiene `activa = true`; los de una estación inactiva no aparecen. La lista DEBE estar ordenada ascendentemente por `id` con comparación de texto simple (`a.id < b.id`), de modo que `B-…` precede a `P-…`. Sin parámetros se devuelven todos (80 con la semilla). (Origen: E1 R1, R7, [US-3], [US-4])
+`GET /vehiculos` (montado bajo `/api`, ver api-base; ruta real `GET /api/vehiculos`) DEBE responder 200 con un array JSON (sin envoltorio) de vehículos. Cada elemento DEBE tener los campos `id`, `tipo`, `estacionId`, `estado`, `bateria` (`null` en bicis) y `zonaId` (id de la zona si el vehículo está `FUERA_DE_ESTACION`; `null` en cualquier otro caso), más los campos `reservable` y `marca` definidos en el requisito «Reservabilidad y marca de batería baja». DEBEN aparecer los vehículos cuya estación tiene `activa = true` y los vehículos `FUERA_DE_ESTACION` (que tienen `estacionId = null`); los de una estación inactiva no aparecen. La lista DEBE estar ordenada ascendentemente por `id` con comparación de texto simple (`a.id < b.id`), de modo que `B-…` precede a `P-…`. Sin parámetros se devuelven todos (80 con la semilla). (Origen: E1 R1, R7, CR1 C8, [US-3], [US-4], [US-15])
 
 #### Scenario: [US-3] CA8 vehículos de una estación inactiva
 
@@ -24,11 +24,19 @@ TBD - created by archiving change us-3-buscar-vehiculos. Update Purpose after ar
 - **WHEN** se consulta `GET /api/vehiculos`
 - **THEN** la respuesta es 200 con 80 vehículos y sus `id`, en orden, son B-001 a B-060 seguidos de P-001 a P-020
 
+#### Scenario: [US-15] CA1 el catálogo muestra el patinete fuera de estación con su zona
+
+- **GIVEN** los datos semilla tras ejecutar `UPDATE vehiculo SET estado='FUERA_DE_ESTACION', estacion_id=NULL, zona_id='Z-01' WHERE id='P-017'`
+- **WHEN** se consulta `GET /api/vehiculos?tipo=PATINETE`
+- **THEN** la respuesta es 200 con 20 patinetes, P-001 a P-020 en orden
+- **AND** P-017 tiene `estado = "FUERA_DE_ESTACION"`, `zonaId = "Z-01"` y `estacionId = null`
+- **AND** P-018 tiene `estado = "DISPONIBLE"`, `estacionId = "ST-07"` y `zonaId = null`
+
 ### Requirement: Filtros por tipo, estación y disponibilidad
 
-El parámetro `tipo` (`BICI` o `PATINETE`) DEBE devolver solo vehículos de ese tipo. `estacionId` DEBE devolver solo vehículos con ese `estacionId`. `soloDisponibles=true` DEBE devolver solo vehículos con `estado = DISPONIBLE`; `soloDisponibles=false` o ausente no filtra por estado. Todos los filtros presentes se combinan con Y. (Origen: E1 R5, [US-3])
+El parámetro `tipo` (`BICI` o `PATINETE`) DEBE devolver solo vehículos de ese tipo. `estacionId` DEBE devolver solo vehículos con ese `estacionId`. `estado` (uno de `DISPONIBLE`, `RESERVADO`, `EN_USO`, `AVERIADO`, `FUERA_DE_ESTACION`) DEBE devolver solo vehículos con ese `estado`. `soloDisponibles=true` DEBE devolver solo vehículos con `estado = DISPONIBLE` (excluye por tanto `FUERA_DE_ESTACION`); `soloDisponibles=false` o ausente no filtra por estado. Todos los filtros presentes se combinan con Y. (Origen: E1 R5, CR1 C4 y C8, [US-3], [US-15])
 
-**Validación.** Los parámetros DEBEN validarse con zod. Valores válidos: `tipo` en {`BICI`, `PATINETE`} (sensible a mayúsculas); `soloDisponibles` en {`true`, `false`}; `bateriaMin` entero decimal de 0 a 100 (sin decimales, signo ni texto). Un valor inválido DEBE responder HTTP 422 con `{ "code": "VALIDATION_ERROR", "message": <texto> }`, sin ignorar el filtro ni devolver la lista sin filtrar (la épica no define código: aplica la decisión del proyecto 422 `VALIDATION_ERROR`). Los parámetros desconocidos se ignoran. Ningún criterio de la historia verifica estos casos: son contrato fijado por el design y quedan fuera de los tests de US-3 hasta confirmar la pregunta abierta 3; no hay escenario. (Origen: E1 R5, decisión del proyecto sobre validación, [US-3])
+**Validación.** Los parámetros DEBEN validarse con zod. Valores válidos: `tipo` en {`BICI`, `PATINETE`}; `estado` en {`DISPONIBLE`, `RESERVADO`, `EN_USO`, `AVERIADO`, `FUERA_DE_ESTACION`}; `soloDisponibles` en {`true`, `false`}; `bateriaMin` entero decimal de 0 a 100 (sin decimales, signo ni texto). Un valor inválido DEBE responder HTTP 422 con `{ "code": "VALIDATION_ERROR", "message": <texto> }`, sin ignorar el filtro ni devolver la lista sin filtrar (decisión del proyecto 422 `VALIDATION_ERROR`). Los parámetros desconocidos se ignoran. Solo el caso de `estado` inválido tiene escenario ([US-15] CA4); los valores inválidos de `tipo`, `soloDisponibles` y `bateriaMin` quedan fuera de alcance de estas historias. (Origen: E1 R5, CR1 C8, decisión del proyecto sobre validación, [US-3], [US-15])
 
 #### Scenario: [US-3] CA1 filtro por tipo
 
@@ -54,6 +62,25 @@ El parámetro `tipo` (`BICI` o `PATINETE`) DEBE devolver solo vehículos de ese 
 - **WHEN** se consulta `GET /api/vehiculos?tipo=PATINETE&estacionId=ST-07&bateriaMin=19`
 - **THEN** la respuesta es 200 con un único vehículo, P-018
 
+#### Scenario: [US-15] CA2 filtro por estado
+
+- **GIVEN** los datos semilla tras ejecutar `UPDATE vehiculo SET estado='FUERA_DE_ESTACION', estacion_id=NULL, zona_id='Z-01' WHERE id='P-017'`
+- **WHEN** se consulta `GET /api/vehiculos?estado=FUERA_DE_ESTACION`
+- **THEN** la respuesta es 200 con un único vehículo, P-017, con `estado = "FUERA_DE_ESTACION"` y `zonaId = "Z-01"`
+
+#### Scenario: [US-15] CA3 solo disponibles excluye los fuera de estación
+
+- **GIVEN** los datos semilla tras ejecutar `UPDATE vehiculo SET estado='FUERA_DE_ESTACION', estacion_id=NULL, zona_id='Z-01' WHERE id='P-017'`
+- **WHEN** se consulta `GET /api/vehiculos?tipo=PATINETE&soloDisponibles=true`
+- **THEN** la respuesta es 200, P-017 no aparece y todos los vehículos devueltos tienen `estado = "DISPONIBLE"`
+- **AND** `GET /api/vehiculos?tipo=PATINETE` devuelve 20 patinetes entre los que sí está P-017 (control: la ausencia procede de `soloDisponibles` y no de que el catálogo oculte los fuera de estación)
+
+#### Scenario: [US-15] CA4 estado inválido
+
+- **GIVEN** los datos semilla
+- **WHEN** se consulta `GET /api/vehiculos?estado=OTRO`
+- **THEN** la respuesta es 422 con `{ "code": "VALIDATION_ERROR", "message": <texto no vacío> }`
+
 ### Requirement: Filtro de batería mínima
 
 `bateriaMin` (entero de 0 a 100) DEBE devolver solo vehículos con `bateria >= bateriaMin`. Como solo los patinetes tienen batería, la mera presencia de `bateriaMin` (incluido `0`) excluye las bicis (`bateria = null`), con o sin `tipo`. Con `tipo=BICI` y `bateriaMin` el resultado es siempre la lista vacía. (Origen: E1 R5, [US-3])
@@ -78,9 +105,9 @@ El parámetro `tipo` (`BICI` o `PATINETE`) DEBE devolver solo vehículos de ese 
 
 ### Requirement: Reservabilidad y marca de batería baja
 
-Cada patinete de `GET /api/vehiculos` DEBE llevar `reservable` (boolean) y `marca` (`"batería baja"` o `null`). Un patinete con `bateria < 20` DEBE tener `reservable = false` y `marca = "batería baja"`; con `bateria >= 20` DEBE tener `reservable = true` y `marca = null`. Un patinete con batería baja DEBE seguir apareciendo en la lista (la marca no lo filtra). (Origen: E1 R6, [US-4])
+Cada patinete de `GET /api/vehiculos` DEBE llevar `reservable` (boolean) y `marca` (`"batería baja"` o `null`). La `marca` DEBE depender solo de la batería: un patinete con `bateria < 20` DEBE tener `marca = "batería baja"`; con `bateria >= 20`, `marca = null`. `reservable` DEBE ser `false` si `bateria < 20` o si `estado = FUERA_DE_ESTACION`; en cualquier otro caso con `bateria >= 20`, `true`. Un patinete no reservable DEBE seguir apareciendo en la lista (ni la marca ni el estado lo filtran). (Origen: E1 R6, CR1 C8, [US-4], [US-15])
 
-Fuera de alcance de esta historia (sin escenario): los valores en bicis (decisión en design.md: `reservable = true`, `marca = null`) y el efecto del `estado` del vehículo sobre `reservable`, que no influye en US-4. La ficha de estación no cambia.
+Fuera de alcance (sin escenario): los valores en bicis (decisión en design.md de [US-4]: `reservable = true`, `marca = null`) y el efecto de estados distintos de `FUERA_DE_ESTACION` sobre `reservable`. La ficha de estación no cambia.
 
 #### Scenario: [US-4] CA1 patinete con batería baja
 
@@ -100,3 +127,10 @@ Fuera de alcance de esta historia (sin escenario): los valores en bicis (decisi�
 - **GIVEN** los datos semilla, donde P-020 tiene `bateria = 5`
 - **WHEN** se consulta `GET /api/vehiculos?tipo=PATINETE`
 - **THEN** la respuesta es 200 con 20 patinetes y P-020 está en la lista con `reservable = false` y `marca = "batería baja"`
+
+#### Scenario: [US-15] CA5 el patinete fuera de estación no es reservable aunque su batería lo permita
+
+- **GIVEN** los datos semilla tras ejecutar `UPDATE vehiculo SET estado='FUERA_DE_ESTACION', estacion_id=NULL, zona_id='Z-01' WHERE id='P-017'` (P-017 conserva `bateria = 20`)
+- **WHEN** se consulta `GET /api/vehiculos?tipo=PATINETE`
+- **THEN** la respuesta es 200 con 20 patinetes y P-017 tiene `estado = "FUERA_DE_ESTACION"`, `bateria = 20`, `reservable = false` y `marca = null`
+- **AND** P-015 (`DISPONIBLE`, `bateria = 44`) tiene `reservable = true` y `marca = null`, y P-018 (`bateria = 19`) tiene `reservable = false` y `marca = "batería baja"` (control: la regla de batería de [US-4] no cambia y `reservable = false` en P-017 procede del estado)

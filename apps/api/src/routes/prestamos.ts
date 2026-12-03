@@ -20,9 +20,17 @@ import {
   aplicarTope,
   bonoVigente,
   calcularImporte,
+  recargoDevolucionLibre,
+  calcularRecargo,
   totalPagadoDia,
   type TipoBono,
 } from '../domain/tarifas.js';
+import {
+  estadoAlDevolver,
+  titularReportoGrave,
+  type EstadoIncidencia,
+  type GravedadIncidencia,
+} from '../domain/incidencias.js';
 import { estaBloqueado } from '../domain/usuarios.js';
 import type { EstadoVehiculo, TipoVehiculo } from '../domain/estaciones.js';
 
@@ -305,8 +313,30 @@ export function prestamosRouter(db: Database.Database, now: Reloj) {
         .prepare(`SELECT fin, importe_cent FROM prestamo WHERE usuario_id = ? AND estado = 'FINALIZADO'`)
         .all(prestamo.usuario_id) as { fin: string; importe_cent: number | null }[]
     ).map((f) => ({ fin: new Date(f.fin), importeCent: f.importe_cent }));
-    const importeCent = aplicarTope(importeCalculado, totalPagadoDia(pagadosTitular, instante));
-    const recargoCent = 0;
+    const importeTope = aplicarTope(importeCalculado, totalPagadoDia(pagadosTitular, instante));
+
+    const incidenciasVehiculo = db
+      .prepare('SELECT vehiculo_id, usuario_id, gravedad, estado, creada_en FROM incidencia WHERE vehiculo_id = ?')
+      .all(prestamo.vehiculo_id) as {
+      vehiculo_id: string;
+      usuario_id: string;
+      gravedad: GravedadIncidencia;
+      estado: EstadoIncidencia;
+      creada_en: string;
+    }[];
+    // R7 (US-28) va la última: sustituye importe y recargo por 0.
+    const sinCargo = titularReportoGrave(
+      incidenciasVehiculo.map((i) => ({
+        vehiculoId: i.vehiculo_id,
+        usuarioId: i.usuario_id,
+        gravedad: i.gravedad,
+        creadaEn: new Date(i.creada_en),
+      })),
+      { usuarioId: prestamo.usuario_id, vehiculoId: prestamo.vehiculo_id, inicio },
+    );
+    const importeCent = sinCargo ? 0 : importeTope;
+    // Exceso (R4) y devolución libre (C5) se suman; ninguno cuenta para el tope.
+    const recargoCent = sinCargo ? 0 : calcularRecargo(excedido) + recargoDevolucionLibre(zonaId !== null);
 
     const devolver = db.transaction(() => {
       db.prepare(
@@ -314,8 +344,8 @@ export function prestamosRouter(db: Database.Database, now: Reloj) {
       ).run(fin, estacionId, zonaId, minutos, excedido ? 1 : 0, importeCent, recargoCent, bonoAplicado, prestamoId);
       if (zonaId === null) {
         db.prepare(
-          `UPDATE vehiculo SET estado = 'DISPONIBLE', estacion_id = ?, zona_id = NULL, bateria = ? WHERE id = ?`,
-        ).run(estacionId, bateria, prestamo.vehiculo_id);
+          `UPDATE vehiculo SET estado = ?, estacion_id = ?, zona_id = NULL, bateria = ? WHERE id = ?`,
+        ).run(estadoAlDevolver(incidenciasVehiculo), estacionId, bateria, prestamo.vehiculo_id);
       } else {
         db.prepare(
           `UPDATE vehiculo SET estado = 'FUERA_DE_ESTACION', estacion_id = NULL, zona_id = ?, bateria = ? WHERE id = ?`,
@@ -338,6 +368,7 @@ export function prestamosRouter(db: Database.Database, now: Reloj) {
       excedido,
       importeCent,
       recargoCent,
+      totalCent: importeCent + recargoCent,
       bonoAplicado,
     });
   });
