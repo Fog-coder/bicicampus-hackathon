@@ -2,6 +2,7 @@ import { Router } from 'express';
 import type Database from 'better-sqlite3';
 import type { Reloj } from '../app.js';
 import { reservasACaducar } from '../domain/reservas.js';
+import { prestamosAExceder } from '../domain/prestamos.js';
 
 type FilaReserva = {
   id: string;
@@ -38,6 +39,21 @@ export function mantenimientoRouter(db: Database.Database, now: Reloj) {
       }
     });
     ejecutar();
+
+    const instante = now();
+    const enCurso = db
+      .prepare(`SELECT id, inicio FROM prestamo WHERE estado = 'EN_CURSO' ORDER BY inicio ASC`)
+      .all() as { id: string; inicio: string }[];
+    const aExceder = prestamosAExceder(
+      enCurso.map((p) => ({ id: p.id, estado: 'EN_CURSO' as const, inicio: new Date(p.inicio) })),
+      instante,
+    );
+    const marcarExceso = db.transaction(() => {
+      for (const id of aExceder) {
+        db.prepare(`UPDATE prestamo SET excedido = 1 WHERE id = ?`).run(id);
+      }
+    });
+    marcarExceso();
 
     res.status(200).json({ reservasCaducadas: caducar.map((f) => f.id) });
   });

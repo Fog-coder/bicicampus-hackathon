@@ -1,0 +1,25 @@
+## ADDED Requirements
+
+### Requirement: Marcar el exceso de 4 h de los préstamos en curso (R12)
+
+Convenciones: las de la capacidad (reloj `now` inyectado, `Europe/Madrid`, sin cabecera `X-Usuario-Id`, fila PRE del design de este change).
+
+El sistema DEBE, ante `POST /api/mantenimiento/ejecutar`, poner `excedido = true` a todo Prestamo `EN_CURSO` cuya duración `now − inicio` supere 4 h (comparación estricta: exactamente 4 h no se marca), sin cambiar su `estado`, su `fin`, ni el estado del vehículo, y dejar `excedido = false` los que no la superen. La respuesta sigue siendo 200 con `{ "reservasCaducadas": [...] }` (sin campos nuevos). El criterio se expresa en la función pura `prestamosAExceder`. (Origen: E2 R12 «el proceso de mantenimiento (R6) lo marca en cuanto lo detecta, aunque siga en curso», decisión US-8 del 2026-12-03, [US-10])
+
+#### Scenario: [US-10] CA8 el mantenimiento marca el exceso sin esperar a la devolución
+
+- **GIVEN** el reloj a las 13:30 (`2026-12-01T12:30:00.000Z`) y la fila PRE de u1 sobre B-001 `EN_CURSO` con `inicio` `2026-12-01T08:10:00.000Z` (4 h 20 min)
+- **WHEN** se hace `POST /api/mantenimiento/ejecutar` sin cabecera `X-Usuario-Id`
+- **THEN** la respuesta es 200 con `{ "reservasCaducadas": [] }`; el Prestamo PRE-T1 tiene `estado = "EN_CURSO"`, `fin = NULL` y `excedido = 1`; y B-001 sigue `EN_USO` con `estacion_id = NULL`
+
+#### Scenario: [US-10] CA9 el mantenimiento no marca un préstamo dentro del límite
+
+- **GIVEN** el reloj a las 13:00 (`2026-12-01T12:00:00.000Z`), la fila PRE de u1 sobre B-001 con `inicio` `2026-12-01T08:10:00.000Z` (3 h 50 min) y, como control, la fila PRE2 de u2 sobre B-002 con `inicio` `2026-12-01T04:30:00.000Z` (7 h 30 min)
+- **WHEN** se hace `POST /api/mantenimiento/ejecutar`
+- **THEN** la respuesta es 200; el Prestamo PRE-T1 tiene `excedido = 0` y `estado = "EN_CURSO"`; y el Prestamo PRE-T2 tiene `excedido = 1`
+
+#### Scenario: [US-10] CA9b límite en la función pura
+
+- **GIVEN** los préstamos `[{ id: 'P-A', estado: 'EN_CURSO', inicio: 2026-12-01T08:10:00.000Z }, { id: 'P-B', estado: 'EN_CURSO', inicio: 2026-12-01T08:09:59.999Z }, { id: 'P-C', estado: 'FINALIZADO', inicio: 2026-12-01T04:00:00.000Z }]`
+- **WHEN** se llama a `prestamosAExceder(prestamos, now)` con `now` `2026-12-01T12:10:00.000Z`
+- **THEN** devuelve `['P-B']` (P-A dura exactamente 4 h; P-C no está en curso)

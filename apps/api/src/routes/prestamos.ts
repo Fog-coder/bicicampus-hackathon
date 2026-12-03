@@ -4,8 +4,10 @@ import type Database from 'better-sqlite3';
 import { z } from 'zod';
 import type { Reloj } from '../app.js';
 import {
+  bateriaTrasDevolucion,
   calcularMinutos,
   generarCodigoPrestamo,
+  superaLimite,
   validarDesbloqueo,
   validarDevolucion,
   type CodigoErrorDesbloqueo,
@@ -198,12 +200,20 @@ export function prestamosRouter(db: Database.Database, now: Reloj) {
     const inicio = new Date(prestamo.inicio);
     const minutos = calcularMinutos(inicio, instante);
     const fin = instante.toISOString();
+    const excedido = superaLimite(inicio, instante);
+
+    const vehiculoFila = db
+      .prepare('SELECT tipo, bateria FROM vehiculo WHERE id = ?')
+      .get(prestamo.vehiculo_id) as { tipo: TipoVehiculo; bateria: number | null };
+    const bateria = bateriaTrasDevolucion(vehiculoFila.tipo, vehiculoFila.bateria, minutos);
+
     const devolver = db.transaction(() => {
       db.prepare(
-        `UPDATE prestamo SET estado = 'FINALIZADO', fin = ?, estacion_destino_id = ?, minutos = ? WHERE id = ?`,
-      ).run(fin, estacionId, minutos, prestamoId);
-      db.prepare(`UPDATE vehiculo SET estado = 'DISPONIBLE', estacion_id = ? WHERE id = ?`).run(
+        `UPDATE prestamo SET estado = 'FINALIZADO', fin = ?, estacion_destino_id = ?, minutos = ?, excedido = ? WHERE id = ?`,
+      ).run(fin, estacionId, minutos, excedido ? 1 : 0, prestamoId);
+      db.prepare(`UPDATE vehiculo SET estado = 'DISPONIBLE', estacion_id = ?, bateria = ? WHERE id = ?`).run(
         estacionId,
+        bateria,
         prestamo.vehiculo_id,
       );
     });
@@ -220,7 +230,7 @@ export function prestamosRouter(db: Database.Database, now: Reloj) {
       fin,
       minutos,
       estado: 'FINALIZADO',
-      excedido: prestamo.excedido === 1,
+      excedido,
     });
   });
 
