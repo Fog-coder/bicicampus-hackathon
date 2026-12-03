@@ -1,0 +1,143 @@
+import { Router } from 'express';
+import { randomUUID } from 'node:crypto';
+import type Database from 'better-sqlite3';
+import { z } from 'zod';
+import type { Reloj } from '../app.js';
+import { generarCodigoPrestamo, validarDesbloqueo, type CodigoErrorDesbloqueo } from '../domain/prestamos.js';
+import { estaBloqueado } from '../domain/usuarios.js';
+import type { EstadoVehiculo, TipoVehiculo } from '../domain/estaciones.js';
+
+const schemaCabecera = z.object({ 'x-usuario-id': z.string().min(1) });
+const schemaParams = z.object({ id: z.string().min(1) });
+
+const MENSAJES: Record<CodigoErrorDesbloqueo, string> = {
+  FUERA_DE_SERVICIO: 'El desbloqueo solo se puede hacer entre las 07:00 y las 22:00',
+  VEHICULO_NO_DISPONIBLE: 'El vehículo no está disponible para desbloquear',
+  USUARIO_BLOQUEADO: 'Tienes el usuario bloqueado por excesos de uso',
+  PRESTAMO_ACTIVO: 'Ya tienes una reserva activa o un préstamo en curso',
+  BATERIA_INSUFICIENTE: 'La batería del patinete es demasiado baja para desbloquearlo',
+  RESERVA_CADUCADA: 'Tu reserva ha caducado',
+};
+
+type FilaVehiculo = {
+  id: string;
+  tipo: TipoVehiculo;
+  estado: EstadoVehiculo;
+  bateria: number | null;
+  estacion_id: string;
+};
+
+export function prestamosRouter(db: Database.Database, now: Reloj) {
+  const router = Router();
+
+  router.post('/vehiculos/:id/desbloquear', (req, res) => {
+    const cabecera = schemaCabecera.safeParse(req.headers);
+    if (!cabecera.success) {
+      return res.status(422).json({ code: 'VALIDATION_ERROR', message: 'Falta la cabecera X-Usuario-Id' });
+    }
+    const params = schemaParams.safeParse(req.params);
+    if (!params.success) return res.status(422).json({ code: 'VALIDATION_ERROR', message: params.error.message });
+
+    const usuarioId = cabecera.data['x-usuario-id'];
+    const vehiculoId = params.data.id;
+
+    const usuario = db.prepare('SELECT id FROM usuario WHERE id = ?').get(usuarioId);
+    if (!usuario) return res.status(422).json({ code: 'VALIDATION_ERROR', message: 'Usuario desconocido' });
+
+    const vehiculo = db
+      .prepare('SELECT id, tipo, estado, bateria, estacion_id FROM vehiculo WHERE id = ?')
+      .get(vehiculoId) as FilaVehiculo | undefined;
+    if (!vehiculo) return res.status(404).json({ code: 'NOT_FOUND', message: 'Vehículo no encontrado' });
+
+    const instante = now();
+
+    const reservaPropia = db
+      .prepare(
+        `SELECT id, expira_en FROM reserva
+         WHERE vehiculo_id = ? AND usuario_id = ? AND estado = 'ACTIVA'
+         ORDER BY creada_en DESC LIMIT 1`,
+      )
+      .get(vehiculoId, usuarioId) as { id: string; expira_en: string } | undefined;
+
+    const ultimaReserva = db
+      .prepare(
+        `SELECT usuario_id, expira_en, estado FROM reserva
+         WHERE vehiculo_id = ?
+         ORDER BY creada_en DESC LIMIT 1`,
+      )
+      .get(vehiculoId) as { usuario_id: string; expira_en: string; estado: string } | undefined;
+    const reservaCaducadaPropia =
+      ultimaReserva !== undefined &&
+      ultimaReserva.estado === 'CADUCADA' &&
+      ultimaReserva.usuario_id === usuarioId &&
+      !hayPrestamoDesde(db, vehiculoId, ultimaReserva.expira_en);
+
+    const excesos = (
+      db
+        .prepare(`SELECT fin FROM prestamo WHERE usuario_id = ? AND estado = 'FINALIZADO' AND excedido = 1`)
+        .all(usuarioId) as { fin: string }[]
+    ).map((f) => new Date(f.fin));
+
+    const activos = db
+      .prepare(
+        `SELECT COUNT(*) AS n FROM (
+           SELECT 1 FROM reserva WHERE usuario_id = ? AND estado = 'ACTIVA' AND vehiculo_id <> ?
+           UNION ALL
+           SELECT 1 FROM prestamo WHERE usuario_id = ? AND estado = 'EN_CURSO'
+         )`,
+      )
+      .get(usuarioId, vehiculoId, usuarioId) as { n: number };
+
+    const motivo = validarDesbloqueo({
+      now: instante,
+      vehiculo: { estado: vehiculo.estado, tipo: vehiculo.tipo, bateria: vehiculo.bateria },
+      reservaPropia: reservaPropia ? { expiraEn: new Date(reservaPropia.expira_en) } : null,
+      reservaCaducadaPropia,
+      usuarioBloqueado: estaBloqueado(excesos, instante),
+      tieneOtraReservaOPrestamoActivo: activos.n > 0,
+    });
+    if (motivo) return res.status(409).json({ code: motivo, message: MENSAJES[motivo] });
+
+    const codigo = generarCodigoPrestamo((c) => existeCodigo(db, c));
+    const id = randomUUID();
+    const inicio = instante.toISOString();
+    const desbloquear = db.transaction(() => {
+      db.prepare(
+        `INSERT INTO prestamo (id, codigo, vehiculo_id, usuario_id, estacion_origen_id, estacion_destino_id, inicio, fin, minutos, estado, excedido)
+         VALUES (?, ?, ?, ?, ?, NULL, ?, NULL, NULL, 'EN_CURSO', 0)`,
+      ).run(id, codigo, vehiculoId, usuarioId, vehiculo.estacion_id, inicio);
+      db.prepare(`UPDATE vehiculo SET estado = 'EN_USO', estacion_id = NULL WHERE id = ?`).run(vehiculoId);
+      if (reservaPropia) {
+        db.prepare(`UPDATE reserva SET estado = 'CONSUMIDA' WHERE id = ?`).run(reservaPropia.id);
+      }
+    });
+    desbloquear();
+
+    res.status(201).json({
+      id,
+      codigo,
+      vehiculoId,
+      usuarioId,
+      estacionOrigenId: vehiculo.estacion_id,
+      estacionDestinoId: null,
+      inicio,
+      fin: null,
+      minutos: null,
+      estado: 'EN_CURSO',
+      excedido: false,
+    });
+  });
+
+  return router;
+}
+
+function existeCodigo(db: Database.Database, codigo: string): boolean {
+  return db.prepare('SELECT 1 FROM prestamo WHERE codigo = ?').get(codigo) !== undefined;
+}
+
+// ¿Hay algún Prestamo del vehículo (de cualquier usuario y estado) con inicio >= desde?
+function hayPrestamoDesde(db: Database.Database, vehiculoId: string, desde: string): boolean {
+  const limite = new Date(desde).getTime();
+  const inicios = db.prepare('SELECT inicio FROM prestamo WHERE vehiculo_id = ?').all(vehiculoId) as { inicio: string }[];
+  return inicios.some((p) => new Date(p.inicio).getTime() >= limite);
+}

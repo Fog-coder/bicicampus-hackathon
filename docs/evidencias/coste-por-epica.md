@@ -12,9 +12,9 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 | Épica | Historias | Coste $ | $ por historia |
 |---|---|---|---|
 | E1 | 5 de 5 | 7,01 | 1,40 |
-| E2 | 1 de 6 | 1,95 | — |
+| E2 | 2 de 6 | 4,13 | — |
 | infra | — | 1,47 | — |
-| **Total** | | **10,43** | E1 e infra se midieron en otra máquina; E2 en esta (`budget.js report` = 3,18 $ a 2026-12-03) |
+| **Total** | | **12,61** | E1 e infra se midieron en otra máquina; E2 en esta (`budget.js report` = 5,51 $ a 2026-12-03) |
 
 ## Historias
 
@@ -31,3 +31,4 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 | infra | después de US-5 | Ballenarcas | 2026-12-02 | 8,36 | 8,48 | 0,12 | — | — | sin medir en su momento; memoria y PR de US-5 |
 | E2 | Historias US-6 a US-11 (paso 1) | jorge | 2026-12-03 | 1,23 | 1,70 | 0,47 | 1/—/— | #43–#48 | story-creator, aprobación y publicación de los 6 issues |
 | E2 | US-6 Reservar un vehículo | jorge | 2026-12-03 | 1,70 | 3,18 | 1,48 | 1/1/0 | #49 | vuelta de spec = CA15 (22:00 exacto) pedido en la puerta 2; tests = `message` no comprobado en los 409; incluye arreglar `npm ci` en la máquina |
+| E2 | US-7 Desbloquear un vehículo | jorge | 2026-12-03 | 3,33 | 5,51 | 2,18 | 2/1/0 | pendiente | vueltas de spec = decisión sobre R6 en la puerta 2 + spec devuelta por code-reviewer (punto BLOQUEADO y R6 incompletos); tests = CA1 con fila completa y CA17 |
