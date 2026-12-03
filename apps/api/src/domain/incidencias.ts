@@ -1,4 +1,5 @@
 import type { EstadoVehiculo, TipoVehiculo } from './estaciones.js';
+import type { RolUsuario } from './zonas.js';
 
 export type TipoIncidencia = 'FRENOS' | 'PINCHAZO' | 'BATERIA' | 'LUCES' | 'CADENA' | 'OTRO';
 export type GravedadIncidencia = 'GRAVE' | 'LEVE';
@@ -93,4 +94,19 @@ export function estadoAlDevolver(
   incidencias: { gravedad: GravedadIncidencia; estado: EstadoIncidencia }[],
 ): 'DISPONIBLE' | 'AVERIADO' {
   return incidencias.some((i) => i.gravedad === 'GRAVE' && i.estado !== 'RESUELTA') ? 'AVERIADO' : 'DISPONIBLE';
+}
+
+export type CodigoErrorCambioEstado = 'ROL_NO_AUTORIZADO' | 'TRANSICION_INVALIDA';
+
+// R8: solo OPERARIO cambia el estado (se evalúa antes). R9: solo ABIERTA->EN_REPARACION y EN_REPARACION->RESUELTA.
+export function validarCambioEstado(i: {
+  rol: RolUsuario;
+  actual: EstadoIncidencia;
+  destino: EstadoIncidencia;
+}): CodigoErrorCambioEstado | null {
+  if (i.rol !== 'OPERARIO') return 'ROL_NO_AUTORIZADO';
+  const permitida =
+    (i.actual === 'ABIERTA' && i.destino === 'EN_REPARACION') ||
+    (i.actual === 'EN_REPARACION' && i.destino === 'RESUELTA');
+  return permitida ? null : 'TRANSICION_INVALIDA';
 }

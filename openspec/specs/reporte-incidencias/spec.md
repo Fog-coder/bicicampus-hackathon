@@ -194,62 +194,64 @@ El sistema MUST rechazar con HTTP 409 y `{ code: "VEHICULO_NO_DISPONIBLE", messa
 - **WHEN** u2 hace `POST /api/vehiculos/B-003/desbloquear`
 - **THEN** la respuesta es 409 con `code` "VEHICULO_NO_DISPONIBLE" y `message` no vacío, y la tabla `prestamo` no tiene ninguna fila
 
-### Requirement: Cola de incidencias del operario filtrada por estado (R8)
+### Requirement: Una incidencia avanza por su ciclo de vida (R9)
 
-Convenciones: las de la capacidad (origen: épica E4, historia [US-29], issue #78): reloj `now` inyectado (esta consulta no lo usa), horas en `Europe/Madrid`, estado de `seed(db)` salvo que un escenario añada filas, usuario por cabecera `X-Usuario-Id`, rutas bajo `/api`, todo error de negocio responde `{ "code", "message" }` con `message` texto no vacío.
+Convenciones (origen: épica E4, historia [US-30], issue #79): reloj `now` inyectado en martes 1-dic-2026 09:10 (`2026-12-01T08:10:00.000Z`) salvo que un escenario lo cambie; estado de `seed(db)` (la incidencia semilla `INC-01`: B-060, u2, `FRENOS`, `GRAVE`, `ABIERTA`, "Freno trasero sin respuesta", `creada_en` `2026-11-29T09:00:00.000Z`); el usuario actúa con la cabecera `X-Usuario-Id` (u1 `USUARIO`, u4 `OPERARIO`); rutas bajo `/api`; todo error de negocio responde `{ "code", "message" }` con `message` no vacío.
 
-El sistema MUST, ante `GET /api/incidencias?estado=<ESTADO>` de un usuario con rol `OPERARIO` y `<ESTADO>` uno de `ABIERTA`, `EN_REPARACION` o `RESUELTA`, responder 200 con un array JSON con las incidencias de la tabla `incidencia` cuyo `estado` es `<ESTADO>`, cada una con la forma Incidencia `{ id, vehiculoId, usuarioId, tipo, gravedad, descripcion, estado, creadaEn, resueltaEn }` (`creadaEn` y `resueltaEn` en ISO 8601 UTC, `resueltaEn = null` si no está resuelta). (Origen: E4 R8 y diccionario `Incidencia`, [US-29])
+El sistema MUST, ante `PATCH /api/incidencias/:id` con cuerpo `{ "estado" }` hecho por un `OPERARIO`, permitir exactamente dos transiciones: `ABIERTA` → `EN_REPARACION` y `EN_REPARACION` → `RESUELTA`. En ambas DEBE responder 200 con la Incidencia completa `{ id, vehiculoId, usuarioId, tipo, gravedad, descripcion, estado, creadaEn, resueltaEn }` con el nuevo `estado` y guardar el `estado` en la tabla `incidencia`. Al pasar a `EN_REPARACION`, `resueltaEn` es `null`; al pasar a `RESUELTA`, `resueltaEn` es `now` (ISO UTC) y se guarda en `resuelta_en`. No modifica ningún otro campo de la incidencia. (Origen: E4 R9 y diccionario `Incidencia`, [US-30])
 
-#### Scenario: [US-29] CA1 cola con el dato semilla
+#### Scenario: [US-30] CA1 de ABIERTA a EN_REPARACION
 
-- **GIVEN** el estado semilla (la tabla `incidencia` tiene solo la fila `INC-01`)
-- **WHEN** u4 hace `GET /api/incidencias?estado=ABIERTA`
-- **THEN** la respuesta es 200 con un array de exactamente 1 elemento: `id = "INC-01"`, `vehiculoId = "B-060"`, `tipo = "FRENOS"`, `gravedad = "GRAVE"`, `estado = "ABIERTA"`, `usuarioId = "u2"`, `descripcion = "Freno trasero sin respuesta"`, `creadaEn = "2026-11-29T09:00:00.000Z"` y `resueltaEn = null`
+- **GIVEN** el estado semilla (`INC-01` `ABIERTA`) y el reloj a las 09:10
+- **WHEN** u4 hace `PATCH /api/incidencias/INC-01` con `{ "estado": "EN_REPARACION" }`
+- **THEN** la respuesta es 200 con `{ "id": "INC-01", "vehiculoId": "B-060", "usuarioId": "u2", "tipo": "FRENOS", "gravedad": "GRAVE", "descripcion": "Freno trasero sin respuesta", "estado": "EN_REPARACION", "creadaEn": "2026-11-29T09:00:00.000Z", "resueltaEn": null }`; y la fila `incidencia` `INC-01` tiene `estado = 'EN_REPARACION'` y `resuelta_en` NULL
 
-#### Scenario: [US-29] CA2 la cola filtra por estado
+#### Scenario: [US-30] CA2 de EN_REPARACION a RESUELTA
 
-- **GIVEN** el estado semilla más la fila extra `INC-T4` `EN_REPARACION` sobre B-004 (ver design), de modo que hay una `ABIERTA` (`INC-01`) y una `EN_REPARACION` (`INC-T4`)
-- **WHEN** u4 hace `GET /api/incidencias?estado=EN_REPARACION` y, como control, `GET /api/incidencias?estado=ABIERTA`
-- **THEN** la primera respuesta es 200 con un array de exactamente 1 elemento con `id = "INC-T4"`, `vehiculoId = "B-004"` y `estado = "EN_REPARACION"`; y la de control es 200 con exactamente 1 elemento con `id = "INC-01"`
+- **GIVEN** el estado semilla, el reloj a las 09:10 y `INC-01` en `EN_REPARACION` (el test hace `UPDATE incidencia SET estado = 'EN_REPARACION' WHERE id = 'INC-01'` tras `seed(db)`)
+- **WHEN** u4 hace `PATCH /api/incidencias/INC-01` con `{ "estado": "RESUELTA" }`
+- **THEN** la respuesta es 200 con `id = "INC-01"`, `estado = "RESUELTA"`, `resueltaEn = "2026-12-01T08:10:00.000Z"` (el instante actual, 09:10 en Madrid) y `creadaEn = "2026-11-29T09:00:00.000Z"`; y la fila `incidencia` `INC-01` tiene `estado = 'RESUELTA'` y `resuelta_en = '2026-12-01T08:10:00.000Z'`
 
-### Requirement: Orden de la cola por gravedad y antigüedad (R10)
+### Requirement: No se permiten saltos ni vuelta atrás (R9)
 
-El sistema MUST ordenar el array de `GET /api/incidencias?estado=<ESTADO>` con las `GRAVE` antes que las `LEVE` y, dentro de cada gravedad, por `creadaEn` ascendente (la más antigua primero), de modo que una `LEVE` antigua va detrás de una `GRAVE` reciente. (Origen: E4 R10, [US-29])
+El sistema MUST rechazar con HTTP 409 y `{ code: "TRANSICION_INVALIDA", message }` todo cambio de estado de un `OPERARIO` que no sea `ABIERTA` → `EN_REPARACION` ni `EN_REPARACION` → `RESUELTA` (salto de `ABIERTA` a `RESUELTA`, vuelta atrás a `ABIERTA`, reapertura de una `RESUELTA`, o el mismo estado), sin modificar `estado` ni `resuelta_en`. La regla se expresa en la función pura `validarCambioEstado`. (Origen: E4 R9, [US-30]; el código HTTP 409 es decisión de equipo, la épica admite 409 o 422: choca con el estado actual de la incidencia, como `INCIDENCIA_DUPLICADA` en [US-26])
 
-#### Scenario: [US-29] CA3 orden por gravedad y luego antigüedad
+#### Scenario: [US-30] CA3 no se puede saltar de ABIERTA a RESUELTA
 
-- **GIVEN** el estado semilla (B-060 `GRAVE` `ABIERTA` del 29-nov 09:00Z) más las filas extra `INC-T1` (B-004 `LEVE` `ABIERTA` del 30-nov) e `INC-T2` (B-003 `GRAVE` `ABIERTA` del 1-dic 09:10 Madrid), ver design
-- **WHEN** u4 hace `GET /api/incidencias?estado=ABIERTA`
-- **THEN** la respuesta es 200 con 3 elementos cuyos `vehiculoId` en orden son `["B-060", "B-003", "B-004"]`
+- **GIVEN** el estado semilla (`INC-01` `ABIERTA`) y el reloj a las 09:10
+- **WHEN** u4 hace `PATCH /api/incidencias/INC-01` con `{ "estado": "RESUELTA" }`
+- **THEN** la respuesta es 409 con `code` "TRANSICION_INVALIDA" y `message` no vacío; y la fila `incidencia` `INC-01` sigue con `estado = 'ABIERTA'` y `resuelta_en` NULL
 
-#### Scenario: [US-29] CA4 una leve antigua va detrás de una grave reciente
+#### Scenario: [US-30] CA4 no se puede volver de EN_REPARACION a ABIERTA
 
-- **GIVEN** el estado semilla más las filas extra `INC-T2` (B-003 `GRAVE` `ABIERTA` del 1-dic 09:10 Madrid) e `INC-T3` (B-005 `LEVE` `ABIERTA` del 29-nov 09:00 Madrid, anterior a `INC-01`), ver design
-- **WHEN** u4 hace `GET /api/incidencias?estado=ABIERTA`
-- **THEN** la respuesta es 200 con 3 elementos cuyos `vehiculoId` en orden son `["B-060", "B-003", "B-005"]` (la `LEVE` B-005, la más antigua de las tres, es la última)
+- **GIVEN** el estado semilla, el reloj a las 09:10 y `INC-01` en `EN_REPARACION` (UPDATE de CA2)
+- **WHEN** u4 hace `PATCH /api/incidencias/INC-01` con `{ "estado": "ABIERTA" }`
+- **THEN** la respuesta es 409 con `code` "TRANSICION_INVALIDA" y `message` no vacío; y la fila `incidencia` `INC-01` sigue con `estado = 'EN_REPARACION'`
 
-### Requirement: Solo el operario ve la cola (R8)
+#### Scenario: [US-30] CA5 una incidencia resuelta no se reabre
 
-El sistema MUST rechazar con HTTP 409 y `{ code: "ROL_NO_AUTORIZADO", message }` cualquier `GET /api/incidencias` de un usuario con rol `USUARIO` o `GESTOR`, sin devolver incidencias. (Origen: E4 R8, [US-29]; el código HTTP es decisión de equipo, la épica admite 409 o 422, y 409 es el que ya usan `recogida-vehiculo` y `zonas` para este mismo código)
+- **GIVEN** el estado semilla, el reloj a las 09:10 y `INC-01` `RESUELTA` (el test hace `UPDATE incidencia SET estado = 'RESUELTA', resuelta_en = '2026-11-30T09:00:00.000Z' WHERE id = 'INC-01'` tras `seed(db)`)
+- **WHEN** u4 hace `PATCH /api/incidencias/INC-01` con `{ "estado": "EN_REPARACION" }`
+- **THEN** la respuesta es 409 con `code` "TRANSICION_INVALIDA" y `message` no vacío; y la fila `incidencia` `INC-01` sigue con `estado = 'RESUELTA'` y `resuelta_en = '2026-11-30T09:00:00.000Z'`
 
-#### Scenario: [US-29] CA5 un USUARIO no puede ver la cola
+#### Scenario: [US-30] CA3b transiciones permitidas en la función pura
 
-- **GIVEN** el estado semilla (u1 es `USUARIO`)
-- **WHEN** u1 hace `GET /api/incidencias`
-- **THEN** la respuesta es 409 con `code` "ROL_NO_AUTORIZADO" y `message` no vacío; y, como control, u4 con la misma petición `GET /api/incidencias?estado=ABIERTA` obtiene 200
+- **GIVEN** la función `validarCambioEstado({ rol, actual, destino })` con `rol = 'OPERARIO'`
+- **WHEN** se llama con `(actual, destino)` igual a `('ABIERTA', 'EN_REPARACION')`, `('EN_REPARACION', 'RESUELTA')`, `('ABIERTA', 'RESUELTA')`, `('EN_REPARACION', 'ABIERTA')`, `('RESUELTA', 'EN_REPARACION')`, `('RESUELTA', 'ABIERTA')`, `('ABIERTA', 'ABIERTA')`, `('EN_REPARACION', 'EN_REPARACION')` y `('RESUELTA', 'RESUELTA')`
+- **THEN** devuelve `null` en los dos primeros y `'TRANSICION_INVALIDA'` en los otros siete
 
-#### Scenario: [US-29] CA6 un GESTOR no puede ver la cola
+### Requirement: Solo el operario cambia el estado (R8)
 
-- **GIVEN** el estado semilla (u5 es `GESTOR`)
-- **WHEN** u5 hace `GET /api/incidencias`
-- **THEN** la respuesta es 409 con `code` "ROL_NO_AUTORIZADO" y `message` no vacío
+El sistema MUST rechazar con HTTP 409 y `{ code: "ROL_NO_AUTORIZADO", message }` el `PATCH /api/incidencias/:id` hecho por un usuario cuyo rol no sea `OPERARIO` (`USUARIO` o `GESTOR`), sin modificar la incidencia. La comprobación del rol va antes que la de la transición: un usuario sin rol de `OPERARIO` recibe `ROL_NO_AUTORIZADO` aunque la transición sea inválida. La regla se expresa en `validarCambioEstado`. (Origen: E4 R8, [US-30]; el código HTTP 409 es decisión de equipo y sigue a `zonas` y `recogida-vehiculo`)
 
-### Requirement: Estado de la cola dentro del ciclo de vida
+#### Scenario: [US-30] CA6 un USUARIO no cambia el estado
 
-El sistema MUST rechazar con HTTP 422 y `{ code: "VALIDATION_ERROR", message }` un `GET /api/incidencias` de un `OPERARIO` cuyo `estado` no sea uno de `ABIERTA`, `EN_REPARACION`, `RESUELTA`. (Origen: E4 R9 (estados del ciclo de vida), [US-29]; la épica no define código para la entrada inválida: decisión de equipo `VALIDATION_ERROR`)
+- **GIVEN** el estado semilla (`INC-01` `ABIERTA`) y el reloj a las 09:10
+- **WHEN** u1 (`USUARIO`) hace `PATCH /api/incidencias/INC-01` con `{ "estado": "EN_REPARACION" }`
+- **THEN** la respuesta es 409 con `code` "ROL_NO_AUTORIZADO" y `message` no vacío; y la fila `incidencia` `INC-01` sigue con `estado = 'ABIERTA'`
 
-#### Scenario: [US-29] CA7 estado fuera del ciclo de vida
+#### Scenario: [US-30] CA6b el rol se evalúa antes que la transición en la función pura
 
-- **GIVEN** el estado semilla (u4 es `OPERARIO`)
-- **WHEN** u4 hace `GET /api/incidencias?estado=CERRADA`
-- **THEN** la respuesta es 422 con `code` "VALIDATION_ERROR" y `message` no vacío; y, como control, `GET /api/incidencias?estado=ABIERTA` del mismo u4 responde 200
+- **GIVEN** la función `validarCambioEstado({ rol, actual, destino })`
+- **WHEN** se llama con `rol = 'USUARIO'` y `('ABIERTA', 'EN_REPARACION')`, con `rol = 'GESTOR'` y `('ABIERTA', 'EN_REPARACION')`, con `rol = 'USUARIO'` y `('ABIERTA', 'RESUELTA')`, y con `rol = 'OPERARIO'` y `('ABIERTA', 'EN_REPARACION')`
+- **THEN** devuelve `'ROL_NO_AUTORIZADO'`, `'ROL_NO_AUTORIZADO'`, `'ROL_NO_AUTORIZADO'` (no `'TRANSICION_INVALIDA'`) y `null` respectivamente
