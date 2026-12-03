@@ -168,12 +168,6 @@ Escenario: dos excesos separados más de 30 días no bloquean (R5)
   Cuando se calcula su bloqueo
   Entonces u1 no está bloqueada
 
-CA5 (UI)
-Escenario: aviso de exceso en "Mi cuenta"
-  Dado que u1 tiene 1 préstamo `excedido` en los últimos 30 días
-  Cuando u1 abre "Mi cuenta"
-  Entonces ve el aviso "Llevas 1 exceso de uso en los últimos 30 días. Al segundo: 7 días bloqueada."
-
 ## [US-24] Contratar un bono
 
 Épica: E3
@@ -267,3 +261,9 @@ Escenario: "Mi cuenta" muestra el total pagado hoy (R9)
   Dado que u1 ha pagado 500 hoy
   Cuando u1 abre "Mi cuenta"
   Entonces ve el texto "Hoy has pagado 5,00 € de 6,00 € (tope diario)"
+
+CA9 (UI)
+Escenario: aviso de exceso en "Mi cuenta"
+  Dado que u1 tiene 1 préstamo `excedido` en los últimos 30 días
+  Cuando u1 abre "Mi cuenta"
+  Entonces ve el aviso "Llevas 1 exceso de uso en los últimos 30 días. Al segundo: 7 días bloqueada."
