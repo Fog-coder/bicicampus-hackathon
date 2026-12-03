@@ -188,6 +188,24 @@ Escenario: el código de préstamo es único
   Cuando se crean los dos préstamos
   Entonces sus códigos `BC-XXXX` son distintos
 
+CA15
+Escenario: desbloquear tras el mantenimiento (R6)
+  Dado que el mantenimiento de las 09:21 ha caducado la reserva de u1 sobre P-002 y P-002 está DISPONIBLE
+  Cuando u1 hace `POST /vehiculos/P-002/desbloquear`
+  Entonces la respuesta es 409 o 422 con `{ "code": "RESERVA_CADUCADA" }` y no se crea ningún Prestamo
+
+CA16
+Escenario: control, tras caducar otra persona reserva el vehículo (R2)
+  Dado que la reserva de u1 sobre P-002 está CADUCADA y u2 ha reservado después P-002
+  Cuando u1 hace `POST /vehiculos/P-002/desbloquear`
+  Entonces la respuesta es 409 o 422 con `{ "code": "VEHICULO_NO_DISPONIBLE" }` (no `RESERVA_CADUCADA`) y u2 sí puede desbloquearlo (201)
+
+CA17
+Escenario: control, tras caducar otra persona usa el vehículo (R6)
+  Dado que la reserva de u1 sobre P-002 está CADUCADA, P-002 está DISPONIBLE y u2 tiene un Prestamo FINALIZADO sobre P-002 con inicio 09:21 (posterior a la expiraEn 09:20) y el reloj a las 09:25
+  Cuando u1 hace `POST /vehiculos/P-002/desbloquear`
+  Entonces la respuesta es 201 (no `RESERVA_CADUCADA`) y se crea el Prestamo de u1
+
 ## [US-8] Caducar reservas con el proceso de mantenimiento
 
 Épica: E2
