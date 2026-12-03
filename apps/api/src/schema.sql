@@ -45,6 +45,14 @@ CREATE TABLE IF NOT EXISTS prestamo (
   bono_aplicado TEXT
 );
 
+CREATE TABLE IF NOT EXISTS bono (
+  id TEXT PRIMARY KEY,
+  usuario_id TEXT NOT NULL REFERENCES usuario(id),
+  tipo TEXT NOT NULL CHECK (tipo IN ('BASICO','PLUS')),
+  desde TEXT NOT NULL,
+  hasta TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS zona (
   id TEXT PRIMARY KEY,
   nombre TEXT NOT NULL,
