@@ -9,8 +9,9 @@ CREATE TABLE IF NOT EXISTS vehiculo (
   id TEXT PRIMARY KEY,
   tipo TEXT NOT NULL CHECK (tipo IN ('BICI','PATINETE')),
   estacion_id TEXT REFERENCES estacion(id),
-  estado TEXT NOT NULL CHECK (estado IN ('DISPONIBLE','RESERVADO','EN_USO','AVERIADO')),
-  bateria INTEGER CHECK (bateria IS NULL OR bateria BETWEEN 0 AND 100)
+  estado TEXT NOT NULL CHECK (estado IN ('DISPONIBLE','RESERVADO','EN_USO','AVERIADO','FUERA_DE_ESTACION')),
+  bateria INTEGER CHECK (bateria IS NULL OR bateria BETWEEN 0 AND 100),
+  zona_id TEXT REFERENCES zona(id)
 );
 
 CREATE TABLE IF NOT EXISTS usuario (
@@ -35,6 +36,7 @@ CREATE TABLE IF NOT EXISTS prestamo (
   usuario_id TEXT NOT NULL REFERENCES usuario(id),
   estacion_origen_id TEXT NOT NULL REFERENCES estacion(id),
   estacion_destino_id TEXT REFERENCES estacion(id),
+  zona_destino_id TEXT REFERENCES zona(id),
   inicio TEXT NOT NULL,
   fin TEXT,
   minutos INTEGER,

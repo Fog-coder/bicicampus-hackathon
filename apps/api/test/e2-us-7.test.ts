@@ -96,7 +96,7 @@ describe('[US-7] Desbloquear un vehículo', () => {
     expect(res.body.excedido).toBe(false);
     const filas = prestamos(db);
     expect(filas).toHaveLength(1);
-    expect(filas[0]).toEqual({
+    expect(filas[0]).toMatchObject({
       id: res.body.id,
       codigo: res.body.codigo,
       vehiculo_id: 'B-001',

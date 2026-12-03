@@ -119,6 +119,18 @@ Escenario: entrada sin estación ni zona (sustituye a US-9 CA10)
   Cuando u1 hace `POST /prestamos/:id/devolver` con `{}`
   Entonces la respuesta es 422 con `{ "code": "VALIDATION_ERROR" }` (decisión de equipo: el CR no define código)
 
+CA12
+Escenario: zona inexistente (decisión de la Puerta 2: el CR no define código)
+  Dado un préstamo EN_CURSO de u1 con P-017 y que la zona "Z-99" no existe
+  Cuando u1 hace `POST /prestamos/:id/devolver` con `{ "zonaId": "Z-99" }`
+  Entonces la respuesta es 422 con `{ "code": "VALIDATION_ERROR" }` (no `ZONA_PROHIBIDA`, solo para zonas de tipo PROHIBIDA) y el préstamo sigue EN_CURSO
+
+CA13
+Escenario: estación y zona a la vez (decisión de la Puerta 2: el CR no define código)
+  Dado un préstamo EN_CURSO de u1 con P-017
+  Cuando u1 hace `POST /prestamos/:id/devolver` con `{ "estacionId": "ST-05", "zonaId": "Z-01" }`
+  Entonces la respuesta es 422 con `{ "code": "VALIDATION_ERROR" }` (exactamente uno de los dos) y el préstamo sigue EN_CURSO
+
 ## [US-14] Excluir de disponibilidad y de reserva los patinetes fuera de estación
 
 Épica: CR1 (regla C4)
