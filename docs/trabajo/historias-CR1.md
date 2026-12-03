@@ -191,6 +191,12 @@ Escenario: estado inválido (decisión de equipo)
   Cuando se consulta `GET /vehiculos?estado=OTRO`
   Entonces la respuesta es 422 con `{ "code": "VALIDATION_ERROR" }`
 
+CA5
+Escenario: el fuera de estación no es reservable aunque tenga batería (C8)
+  Dado P-017 FUERA_DE_ESTACION en "Z-01" con batería 20
+  Cuando se consulta `GET /vehiculos?tipo=PATINETE`
+  Entonces P-017 aparece con `reservable` false y `marca` null (la marca sigue la regla de US-4: batería 20 no es baja)
+
 ## [US-16] Cobrar el recargo de devolución libre
 
 Épica: CR1 (regla C5; afecta a E3 R3-R4)
