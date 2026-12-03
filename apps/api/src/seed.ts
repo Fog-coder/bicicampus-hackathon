@@ -25,6 +25,12 @@ const USUARIOS: [id: string, nombre: string, rol: 'USUARIO' | 'OPERARIO' | 'GEST
   ['u4', 'Pau Gisbert', 'OPERARIO'],
   ['u5', 'Joan Martí', 'GESTOR'],
 ];
+// Zonas de CR1 (US-12).
+const ZONAS: [id: string, nombre: string, tipo: 'LIBRE' | 'PROHIBIDA'][] = [
+  ['Z-01', 'Explanada del Ágora', 'LIBRE'],
+  ['Z-02', 'Paseo peatonal del Rectorado', 'PROHIBIDA'],
+  ['Z-03', 'Aparcamiento ETSID', 'LIBRE'],
+];
 
 export function seed(db: Database.Database) {
   const insEstacion = db.prepare('INSERT OR IGNORE INTO estacion (id, nombre, capacidad, activa) VALUES (?, ?, ?, ?)');
@@ -32,8 +38,10 @@ export function seed(db: Database.Database) {
     'INSERT OR IGNORE INTO vehiculo (id, tipo, estacion_id, estado, bateria) VALUES (?, ?, ?, ?, ?)',
   );
   const insUsuario = db.prepare('INSERT OR IGNORE INTO usuario (id, nombre, rol) VALUES (?, ?, ?)');
+  const insZona = db.prepare('INSERT OR IGNORE INTO zona (id, nombre, tipo) VALUES (?, ?, ?)');
   const cargar = db.transaction(() => {
     for (const [id, nombre, rol] of USUARIOS) insUsuario.run(id, nombre, rol);
+    for (const [id, nombre, tipo] of ZONAS) insZona.run(id, nombre, tipo);
     let nBici = 0;
     let nPatinete = 0;
     for (const [id, nombre, capacidad, bicis, patinetes, activa] of ESTACIONES) {
