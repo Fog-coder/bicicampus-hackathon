@@ -14,9 +14,9 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 | E1 | 5 de 5 | 7,01 | 1,40 |
 | E2 | 6 de 6 | 7,50 | — |
 | E3 | 2 de 7 | 1,17 | — |
-| E4 | 1 de 7 | 1,73 | — |
+| E4 | 2 de 7 | 3,37 | — |
 | infra | — | 1,47 | — |
-| **Total** | | **18,88** | E1 e infra se midieron en otra máquina; E2 en esta (el contador de `budget.js report` se reinició varias veces; US-9 no es medible y no suma: E2 es cota inferior) |
+| **Total** | | **20,52** | E1 e infra se midieron en otra máquina; E2 en esta (el contador de `budget.js report` se reinició varias veces; US-9 no es medible y no suma: E2 es cota inferior) |
 
 ## Historias
 
@@ -44,3 +44,4 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 | E3 | US-20 Aplicar el bono vigente al inicio del préstamo | Ballenarcas | 2026-12-03 | 2,13 | 3,30 | 1,17 | 2/1/0 | #74 | vuelta de spec = pregunta abierta de `bonoAplicado` con BASICO en patinete resuelta en la puerta 2 (opción a) + spec devuelta por code-reviewer (cifra errónea 150 → 200 en CA6); vuelta de tests = revisión v1 'spec incorrecta' y v2 OK; código sin vueltas; el total de E3 solo suma US-20 (US-19 no es medible) |
 | E4 | Historias US-26 a US-32 (paso 1) | Ballenarcas | 2026-12-03 | 5,17 | 5,68 | 0,51 | 0/—/— | #75–#81 | story-creator, aprobación sin cambios y publicación de los 7 issues |
 | E4 | US-26 Reportar una incidencia sobre un vehículo | Ballenarcas | 2026-12-03 | 5,68 | 6,90 | 1,22 | 0/0/0 | #82 | solo API; sin vueltas (spec aprobada a la primera en la puerta 2); crea la tabla `incidencia` que comparten US-27 a US-32 |
+| E4 | US-27 Poner el vehículo en avería por una incidencia grave | Ballenarcas | 2026-12-03 | 7,57 | 9,21 | 1,64 | 0/0/0 | #85 | solo API; sin vueltas (spec aprobada a la primera en la puerta 2); modifica `reporte-incidencias` y `devolucion-vehiculo` (R10) |
