@@ -61,6 +61,13 @@ export function recargoDevolucionLibre(esLibre: boolean): number {
   return esLibre ? RECARGO_LIBRE_CENT : 0;
 }
 
+// Recargo por exceso de uso (R4) en céntimos: 5,00 € si el préstamo queda excedido, 0 si no.
+export const RECARGO_EXCESO_CENT = 500;
+
+export function calcularRecargo(excedido: boolean): number {
+  return excedido ? RECARGO_EXCESO_CENT : 0;
+}
+
 // Suma de importes (null = 0) de los préstamos cuyo `fin` cae el mismo día natural (Madrid) que `instante`.
 export function totalPagadoDia(
   prestamos: { fin: Date; importeCent: number | null }[],

@@ -146,7 +146,7 @@ El sistema MUST, al devolver con éxito un préstamo (`POST /api/prestamos/:id/d
 
 ### Requirement: Recargo de la devolución libre (C5)
 
-Convenciones (origen: CR1 regla C5, historia [US-16], issue #58): las de `Importe estándar del préstamo al devolver (R1)`, `Bono vigente al inicio del préstamo (R2)` y `Tope diario de tarifas (R3)`; datos de partida en el `design.md` del change. Salvo que se diga otra cosa, reloj `2026-12-01T08:50:00.000Z` (09:50 Madrid), préstamo PRE-T1 de u1 sobre P-017 con `inicio` `2026-12-01T08:40:00.000Z` (10 minutos; importe sin bono ni tope 200), zonas semilla Z-01 y Z-03 `LIBRE`, Z-02 `PROHIBIDA`. El total de un viaje es `importeCent + recargoCent`.
+Convenciones (origen: CR1 regla C5, historia [US-16], issue #58): las de `Importe estándar del préstamo al devolver (R1)`, `Bono vigente al inicio del préstamo (R2)` y `Tope diario de tarifas (R3)`; datos de partida en el `design.md` del change. Salvo que se diga otra cosa, reloj `2026-12-01T08:50:00.000Z` (09:50 Madrid), préstamo PRE-T1 de u1 sobre P-017 con `inicio` `2026-12-01T08:40:00.000Z` (10 minutos; importe sin bono ni tope 200), zonas semilla Z-01 y Z-03 `LIBRE`, Z-02 `PROHIBIDA`. El total de un viaje es `importeCent + recargoCent`. Si la devolución libre además queda `excedido` (R4, [US-22]), `recargoCent` suma los dos recargos (100 + 500), salvo que aplique R7 ([US-28]), que lo deja en 0.
 
 El sistema MUST, al devolver con éxito un préstamo con `POST /api/prestamos/:id/devolver` y `{ "zonaId" }` de una zona `LIBRE` (spec `devolucion-vehiculo`), fijar `recargoCent = 100` (constante `RECARGO_LIBRE_CENT = 100`), guardarlo en `recargo_cent` de la fila `prestamo` y devolverlo en el Prestamo de la respuesta 200. Con `{ "estacionId" }` el recargo es 0. El recargo se suma al importe después de bono y tope: NO se descuenta con el bono (R2) y NO cuenta para `pagadoHoy` del tope (R3), por lo que `importeCent` se calcula exactamente como en R1-R3. Orden de validación y cálculo: primero las validaciones de `devolucion-vehiculo` en su orden (`NO_ES_TITULAR`, `DEVOLUCION_LIBRE_NO_PERMITIDA`, `ZONA_PROHIBIDA`, `DEVOLUCION_LIBRE_BLOQUEADA`, y en estación `ESTACION_NO_OPERATIVA`, `ESTACION_LLENA`); solo si todas pasan, `minutos`, bono, `importeCent` (bono, después tope) y `recargoCent`. Una devolución rechazada NO cobra recargo: la fila PRE-T1 sigue `EN_CURSO` con `recargo_cent` NULL (sin cobrar). El cálculo se expresa en la función pura `recargoDevolucionLibre(esLibre)` (`domain/tarifas.ts`). (Origen: CR1 C5, ejemplos del CR, [US-16]). Fuera de alcance de esta historia: campo `totalCent` en la respuesta (los escenarios comprueban `importeCent` y `recargoCent`); recargo por exceso de 4 h (E3 R4, [US-22], #63) y su suma con este recargo; que el recargo aparezca en el préstamo EN_CURSO o en la UI ("Mi cuenta", [US-25]).
 
@@ -185,3 +185,93 @@ El sistema MUST, al devolver con éxito un préstamo con `POST /api/prestamos/:i
 - **GIVEN** la fila PRE-T1 de u1 sobre P-017 con `inicio` `2026-12-01T08:40:00.000Z`
 - **WHEN** u1 hace `POST /api/prestamos/PRE-T1/devolver` con `{ "zonaId": "Z-02" }` y, después, con `{ "zonaId": "Z-01" }`
 - **THEN** la primera respuesta es 409 con `{ "code": "ZONA_PROHIBIDA" }` y `message` no vacío, y la fila PRE-T1 sigue `EN_CURSO` con `recargo_cent` NULL e `importe_cent` NULL; y la segunda respuesta es 200 con `recargoCent = 100`
+
+### Requirement: Recargo por exceso de uso y total (R4)
+
+Convenciones (origen: épica E3, historia [US-22], issue #63): las de `Importe estándar del préstamo al devolver (R1)`, `Bono vigente al inicio del préstamo (R2)` y `Tope diario de tarifas (R3)`; datos de partida en el `design.md` del change. Salvo que se diga otra cosa, reloj `2026-12-01T08:50:00.000Z` (09:50 Madrid), u1 sin bono ni pagos previos, devolución en `ST-05`. Esta historia sustituye la frase de R1 "En esta historia `recargoCent` = 0": desde aquí `recargoCent` vale 0 o 500 según este requisito.
+
+El sistema MUST, al devolver con éxito un préstamo (`POST /api/prestamos/:id/devolver`), fijar `recargoCent` = 500 (constante `RECARGO_EXCESO_CENT = 500`, importe fijo de la tabla E3 R4: 5,00 €) cuando el préstamo queda `excedido` (`minutos > 240`, criterio de `superaLimite` en `devolucion-vehiculo`) y `recargoCent` = 0 en caso contrario. El recargo se calcula después del tope y no depende de él: `importeCent` es el de `Tope diario de tarifas (R3)` y `recargoCent` no lo reduce; el recargo no entra en `pagadoHoy`. El sistema MUST guardar `recargoCent` en `recargo_cent` de la fila `prestamo` y devolver en el Prestamo de la respuesta 200 el campo `totalCent` = `importeCent` + `recargoCent` (derivado, no se guarda). Se expresa en la función pura `calcularRecargo(excedido)` (`domain/tarifas.ts`). (Origen: E3 R4, [US-22])
+
+#### Scenario: [US-22] CA1 recargo sobre el importe topado (R4)
+
+- **GIVEN** la fila PRE-T1 de u1 sobre B-001 con `inicio` `2026-12-01T04:30:00.000Z` (260 minutos hasta el reloj; sin tope serían 800 = 50 x ceil(230 / 15) = 50 x 16)
+- **WHEN** u1 hace `POST /api/prestamos/PRE-T1/devolver` con `{ "estacionId": "ST-05" }`
+- **THEN** la respuesta es 200 con `minutos = 260`, `excedido = true`, `importeCent = 600`, `recargoCent = 500` y `totalCent = 1100`; y la fila `prestamo` PRE-T1 tiene `importe_cent = 600` y `recargo_cent = 500`
+
+#### Scenario: [US-22] CA3 sin exceso no hay recargo
+
+- **GIVEN** la fila PRE-T1 de u1 sobre B-001 con `inicio` `2026-12-01T08:04:00.000Z` (46 minutos; importe 100) y, como control del mismo endpoint, la fila PRE-T2 de u5 sobre B-002 con `inicio` `2026-12-01T04:30:00.000Z` (260 minutos, excedido)
+- **WHEN** u1 devuelve PRE-T1 y u5 devuelve PRE-T2 con `POST /api/prestamos/:id/devolver` y `{ "estacionId": "ST-05" }`
+- **THEN** PRE-T1 responde 200 con `minutos = 46`, `excedido = false`, `importeCent = 100`, `recargoCent = 0` y `totalCent = 100`, y su fila tiene `recargo_cent = 0`; y el control PRE-T2 responde 200 con `recargoCent = 500` y `totalCent = 1100`
+
+#### Scenario: [US-22] CA3b el límite de 4 h no recarga y 4 h 1 min sí
+
+- **GIVEN** la fila PRE-T1 de u1 sobre B-001 con `inicio` `2026-12-01T04:50:00.000Z` (240 minutos exactos) y la fila PRE-T2 de u5 sobre B-002 con `inicio` `2026-12-01T04:49:00.000Z` (241 minutos); ambas topan a 600 (700 y 750 sin tope)
+- **WHEN** u1 devuelve PRE-T1 y u5 devuelve PRE-T2 con `POST /api/prestamos/:id/devolver` y `{ "estacionId": "ST-05" }`
+- **THEN** PRE-T1 responde 200 con `minutos = 240`, `excedido = false`, `importeCent = 600`, `recargoCent = 0` y `totalCent = 600`; y PRE-T2 responde 200 con `minutos = 241`, `excedido = true`, `importeCent = 600`, `recargoCent = 500` y `totalCent = 1100`
+
+#### Scenario: [US-22] CA3c `calcularRecargo` en la función pura
+
+- **GIVEN** la función pura `calcularRecargo`
+- **WHEN** se llama con `(true)` y `(false)`
+- **THEN** devuelve 500 y 0 respectivamente
+
+#### Scenario: [US-22] CA2 el recargo no cuenta para el tope (R4)
+
+- **GIVEN** la fila FINALIZADA PRE-T0 de u1 (bici, `excedido = 1`, `importe_cent` 300, `recargo_cent` 500, `fin` el 1-dic-2026) y la fila PRE-T1 de u1 sobre P-001 con `inicio` `2026-12-01T08:40:00.000Z` (10 minutos; 200 sin tope). Las tarifas de hoy suman 300 (el recargo no cuenta); si el recargo contara serían 800
+- **WHEN** u1 hace `POST /api/prestamos/PRE-T1/devolver` con `{ "estacionId": "ST-05" }`
+- **THEN** la respuesta es 200 con `minutos = 10`, `excedido = false`, `importeCent = 200` (min(200, 600 - 300)), `recargoCent = 0` y `totalCent = 200`; y la fila PRE-T1 tiene `importe_cent = 200` y `recargo_cent = 0` (con el recargo contando para el tope saldría 0)
+
+### Requirement: Sin cargo si el titular reporta una avería grave durante el préstamo (R7)
+
+Convenciones (origen: épica E4, historia [US-28], issue #77, regla R7; importes de la épica E3): las de `Importe estándar del préstamo al devolver (R1)`: reloj `now` inyectado, horas en `Europe/Madrid` (el 1-dic-2026 es UTC+1), importes en céntimos enteros, usuario por cabecera `X-Usuario-Id`, rutas bajo `/api`. Datos de partida y valores de reloj de cada escenario en el `design.md` del change. La tabla `incidencia` tras `seed(db)` contiene solo `INC-01` (B-060, u2, `GRAVE`, `ABIERTA`, 29-nov-2026).
+
+El sistema MUST, al devolver con éxito un préstamo (`POST /api/prestamos/:id/devolver`, con `{ estacionId }` o con `{ zonaId }`), responder y guardar `importeCent = 0` y `recargoCent = 0` (`importe_cent` y `recargo_cent` a 0, no NULL) cuando el titular del préstamo (`prestamo.usuario_id`) ha reportado una incidencia `GRAVE` sobre el vehículo del préstamo (`prestamo.vehiculo_id`) durante el préstamo: existe una fila `incidencia` con `usuario_id = prestamo.usuario_id`, `vehiculo_id = prestamo.vehiculo_id`, `gravedad = 'GRAVE'` y `creada_en` mayor o igual que `prestamo.inicio` (comparación por instante: una incidencia creada en el mismo instante del `inicio` cuenta, una creada 1 ms antes no). El `estado` de la incidencia no importa: una `GRAVE` ya `RESUELTA` también anula el cobro. No anulan el cobro una incidencia `LEVE`, una `GRAVE` reportada por otro usuario, una `GRAVE` sobre otro vehículo ni una `GRAVE` creada antes del `inicio` del préstamo; en esos casos `importeCent` y `recargoCent` salen como hasta ahora (R1, R2 y R3). La regla se aplica sobre el resultado final: `importeCent` tras bono y tope y cualquier recargo por exceso se sustituyen por 0, de modo que prevalece sobre R1, R2, R3 y sobre el recargo de [US-22]. `bonoAplicado` (bono vigente al inicio, R2), `minutos` y `excedido` no cambian por esta regla (un viaje de más de 4 h sigue con `excedido = true`). Se expresa en la función pura `titularReportoGrave(incidencias, prestamo)` (`domain/incidencias.ts`), que no recibe el `estado` de las incidencias. (Origen: E4 R7 primera frase, E3 R3 y R4, [US-28])
+
+#### Scenario: [US-28] CA1 titular reporta grave durante el préstamo, no se cobra
+
+- **GIVEN** el estado semilla, el reloj a las 09:10 (`2026-12-01T08:10:00.000Z`), que u1 ha hecho `POST /api/vehiculos/B-006/desbloquear` (201, préstamo `EN_CURSO` con `id` = `<prestamoId>`, B-006 es una bici) y después `POST /api/vehiculos/B-006/incidencias` con `{ "tipo": "FRENOS", "descripcion": "Frenos sin respuesta" }` (201, `creada_en` igual al `inicio`), y el reloj avanzado a las 09:22 (`2026-12-01T08:22:00.000Z`)
+- **WHEN** u1 hace `POST /api/prestamos/<prestamoId>/devolver` con `{ "estacionId": "ST-05" }`
+- **THEN** la respuesta es 200 con `minutos = 12`, `importeCent = 0`, `recargoCent = 0`, `bonoAplicado = null` y `excedido = false`; la fila `prestamo` tiene `importe_cent = 0` y `recargo_cent = 0` (no NULL); y, como control (la bici de 12 minutos es gratis también sin la regla), en una BD nueva con la misma secuencia pero con el reloj avanzado a las 09:56 (`2026-12-01T08:56:00.000Z`) la devolución responde 200 con `minutos = 46` e `importeCent = 0` (sin la incidencia serían 100)
+
+#### Scenario: [US-28] CA1b titular que reporta grave en la función pura
+
+- **GIVEN** la función pura `titularReportoGrave(incidencias, prestamo)` con `prestamo = { usuarioId: 'u1', vehiculoId: 'B-006', inicio: new Date('2026-12-01T08:10:00.000Z') }` y `incidencias` una lista de `{ vehiculoId, usuarioId, gravedad, creadaEn }` (sin `estado`)
+- **WHEN** se llama con: (1) `[]`; (2) `[{ vehiculoId: 'B-006', usuarioId: 'u1', gravedad: 'GRAVE', creadaEn: 2026-12-01T08:10:00.000Z }]`; (3) la misma con `creadaEn` `2026-12-01T08:09:59.999Z`; (4) la misma con `creadaEn` `2026-12-01T08:22:00.000Z`; (5) la de (2) con `usuarioId: 'u2'`; (6) la de (2) con `gravedad: 'LEVE'`; (7) la de (2) con `vehiculoId: 'B-007'`; (8) `[{ vehiculoId: 'B-006', usuarioId: 'u1', gravedad: 'LEVE', creadaEn: 2026-12-01T08:15:00.000Z }, { vehiculoId: 'B-006', usuarioId: 'u1', gravedad: 'GRAVE', creadaEn: 2026-12-01T08:20:00.000Z }]`
+- **THEN** devuelve `false`, `true`, `false`, `true`, `false`, `false`, `false` y `true` respectivamente
+
+#### Scenario: [US-28] CA2 sin cobro aunque el viaje tuviera importe
+
+- **GIVEN** el estado semilla, el reloj a las 09:10, que u1 ha hecho `POST /api/vehiculos/B-006/desbloquear` (201, `id` = `<prestamoId>`) y después `POST /api/vehiculos/B-006/incidencias` con `{ "tipo": "PINCHAZO", "descripcion": "Rueda delantera pinchada" }` (201), y el reloj avanzado a las 09:56 (`2026-12-01T08:56:00.000Z`)
+- **WHEN** u1 hace `POST /api/prestamos/<prestamoId>/devolver` con `{ "estacionId": "ST-05" }`
+- **THEN** la respuesta es 200 con `minutos = 46`, `importeCent = 0` y `recargoCent = 0` (sin la incidencia serían 100: 16 minutos extra = 2 bloques); y la fila `prestamo` tiene `importe_cent = 0` y `recargo_cent = 0`
+
+#### Scenario: [US-28] CA2b qué cuenta como "el titular reporta" (instante, vehículo y estado)
+
+- **GIVEN** el estado semilla, el reloj `2026-12-01T08:50:00.000Z` y, en una BD nueva por variante, la fila `prestamo` PRE-T1 de u1 sobre B-001 con `inicio` `2026-12-01T08:04:00.000Z` (46 minutos; 100 sin la regla; B-001 `EN_USO`) más una fila `incidencia` `INC-T1` de u1 con `tipo` `FRENOS`, `gravedad` `GRAVE`, `descripcion` "Frenos sin respuesta" y: (a) `vehiculo_id` B-001, `estado` `ABIERTA`, `creada_en` `2026-12-01T08:03:59.999Z`; (b) `vehiculo_id` B-001, `estado` `ABIERTA`, `creada_en` `2026-12-01T08:04:00.000Z`; (c) `vehiculo_id` B-002, `estado` `ABIERTA`, `creada_en` `2026-12-01T08:30:00.000Z`; (d) `vehiculo_id` B-001, `estado` `RESUELTA`, `creada_en` `2026-12-01T08:30:00.000Z`, `resuelta_en` `2026-12-01T08:40:00.000Z`
+- **WHEN** u1 hace `POST /api/prestamos/PRE-T1/devolver` con `{ "estacionId": "ST-05" }` en cada variante
+- **THEN** todas responden 200 con `minutos = 46`; (a) `importeCent = 100` (la incidencia es 1 ms anterior al `inicio`); (b) `importeCent = 0` y `recargoCent = 0` (mismo instante que el `inicio`); (c) `importeCent = 100` (la `GRAVE` es de otro vehículo); (d) `importeCent = 0` y `recargoCent = 0` (la incidencia está `RESUELTA`)
+
+#### Scenario: [US-28] CA2c el bono vigente se registra y la devolución en zona también queda sin cargo
+
+- **GIVEN** el estado semilla (u2 tiene `BON-01` `PLUS` vigente el 1-dic), el reloj `2026-12-01T08:50:00.000Z`, la fila `prestamo` PRE-T1 de u2 sobre el patinete P-001 con `inicio` `2026-12-01T08:40:00.000Z` (10 minutos; 100 con `PLUS` sin la regla; P-001 `EN_USO`) y la fila `incidencia` `INC-T1` de u2 sobre P-001 con `tipo` `FRENOS`, `gravedad` `GRAVE`, `estado` `ABIERTA`, `descripcion` "Frenos sin respuesta" y `creada_en` `2026-12-01T08:41:00.000Z`
+- **WHEN** u2 hace `POST /api/prestamos/PRE-T1/devolver` con `{ "zonaId": "Z-01" }`
+- **THEN** la respuesta es 200 con `minutos = 10`, `estacionDestinoId = null`, `importeCent = 0`, `recargoCent = 0` y `bonoAplicado = "PLUS"`; la fila `prestamo` tiene `importe_cent = 0`, `recargo_cent = 0` y `bono_aplicado = 'PLUS'`; y, como control, en una BD nueva con la misma fila pero con `INC-T1` de `tipo` `LUCES` y `gravedad` `LEVE`, la devolución responde 200 con `importeCent = 100` y `bonoAplicado = "PLUS"`
+
+#### Scenario: [US-28] CA3 sin recargo aunque el viaje exceda las 4 horas
+
+- **GIVEN** el estado semilla, el reloj a las 09:10, que u1 ha hecho `POST /api/vehiculos/B-006/desbloquear` (201, `id` = `<prestamoId>`) y después `POST /api/vehiculos/B-006/incidencias` con `{ "tipo": "FRENOS", "descripcion": "Frenos sin respuesta" }` (201), y el reloj avanzado a las 13:30 (`2026-12-01T12:30:00.000Z`)
+- **WHEN** u1 hace `POST /api/prestamos/<prestamoId>/devolver` con `{ "estacionId": "ST-05" }`
+- **THEN** la respuesta es 200 con `minutos = 260`, `excedido = true`, `importeCent = 0` y `recargoCent = 0` (sin la incidencia el importe sería 600, el tope diario); y la fila `prestamo` tiene `excedido = 1`, `importe_cent = 0` y `recargo_cent = 0`
+
+#### Scenario: [US-28] CA4 una incidencia leve del titular no anula el cobro
+
+- **GIVEN** el estado semilla, el reloj a las 09:10, que u1 ha hecho `POST /api/vehiculos/B-006/desbloquear` (201, `id` = `<prestamoId>`) y después `POST /api/vehiculos/B-006/incidencias` con `{ "tipo": "LUCES", "descripcion": "Luz trasera floja" }` (201), y el reloj avanzado a las 09:56
+- **WHEN** u1 hace `POST /api/prestamos/<prestamoId>/devolver` con `{ "estacionId": "ST-05" }`
+- **THEN** la respuesta es 200 con `minutos = 46`, `importeCent = 100` y `recargoCent = 0`; y, como control, en una BD nueva con la misma secuencia pero reportando `{ "tipo": "FRENOS", "descripcion": "Frenos sin respuesta" }` en lugar de `LUCES`, la devolución responde 200 con `importeCent = 0` (escenario CA2)
+
+#### Scenario: [US-28] CA5 una grave reportada por otra persona no anula el cobro
+
+- **GIVEN** el estado semilla, el reloj a las 09:10, que u1 ha hecho `POST /api/vehiculos/B-006/desbloquear` (201, `id` = `<prestamoId>`) y que u2 ha hecho `POST /api/vehiculos/B-006/incidencias` con `{ "tipo": "FRENOS", "descripcion": "Frenos sin respuesta" }` (201), y el reloj avanzado a las 09:56
+- **WHEN** u1 hace `POST /api/prestamos/<prestamoId>/devolver` con `{ "estacionId": "ST-05" }`
+- **THEN** la respuesta es 200 con `minutos = 46`, `importeCent = 100` y `recargoCent = 0`; y, como control, en una BD nueva con la misma secuencia pero con la incidencia `FRENOS` reportada por u1 en lugar de u2, la devolución responde 200 con `importeCent = 0`

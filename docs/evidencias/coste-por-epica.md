@@ -13,10 +13,13 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 |---|---|---|---|
 | E1 | 5 de 5 | 7,01 | 1,40 |
 | E2 | 6 de 6 | 7,50 | — |
+| E3 | 4 de 7 | 4,16 | — |
+| E3 | 2 de 7 | 1,17 | — |
+| E4 | 1 de 7 | 1,73 | — |
 | E3 | 3 de 7 | 2,79 | — |
-| E4 | 2 de 7 | 3,37 | — |
+| E4 | 3 de 7 | 5,05 | — |
 | infra | — | 1,47 | — |
-| **Total** | | **22,14** | E1 e infra se midieron en otra máquina; E2 en esta (el contador de `budget.js report` se reinició varias veces; US-9 no es medible y no suma: E2 es cota inferior) |
+| **Total** | | **23,82** | E1 e infra se midieron en otra máquina; E2 en esta (el contador de `budget.js report` se reinició varias veces; US-9 no es medible y no suma: E2 es cota inferior) |
 
 ## Historias
 
@@ -47,7 +50,9 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 | E4 | Historias US-26 a US-32 (paso 1) | Ballenarcas | 2026-12-03 | 5,17 | 5,68 | 0,51 | 0/—/— | #75–#81 | story-creator, aprobación sin cambios y publicación de los 7 issues |
 | E4 | US-26 Reportar una incidencia sobre un vehículo | Ballenarcas | 2026-12-03 | 5,68 | 6,90 | 1,22 | 0/0/0 | #82 | solo API; sin vueltas (spec aprobada a la primera en la puerta 2); crea la tabla `incidencia` que comparten US-27 a US-32 |
 | CR1 | US-15 Ver y filtrar en el catálogo los patinetes fuera de estación | Ballenarcas | 2026-12-03 | 13,42 | 14,49 | 1,07 | 1/0/0 | #87 | modifica US-3 y US-4; vuelta de spec = CA5 (`reservable = false`) pedido en la puerta 2; spec-creator ya contrastó los CA con el código (lección de US-14) y CA3 lleva un control que falla en rojo, sin excepción |
+| E3 | US-22 Aplicar el recargo por exceso de uso | Ballenarcas | 2026-12-03 | 6,12 | 7,49 | 1,37 | 1/0/0 | #89 | vuelta de spec = CA2 de la historia reescrito en la puerta 2 (opción A) por no distinguir la regla; tests y código sin vueltas; el total de E3 suma US-20, US-21 y US-22 (US-19 no es medible) |
 | CR1 | US-17 Recoger un vehículo y devolverlo a una estación | Ballenarcas | 2026-12-03 | 14,65 | 15,87 | 1,22 | 0/0/1 | #88 | spec nueva `recogida-vehiculo`; sin vueltas de spec (CA7 mantenido y preguntas abiertas resueltas en la puerta 2); código = orden del 404 antes del rol (v1 de código) |
 | E4 | US-27 Poner el vehículo en avería por una incidencia grave | Ballenarcas | 2026-12-03 | 7,57 | 9,21 | 1,64 | 0/0/0 | #85 | solo API; sin vueltas (spec aprobada a la primera en la puerta 2); modifica `reporte-incidencias` y `devolucion-vehiculo` (R10) |
+| E4 | US-28 No cobrar el viaje si el titular reporta una avería grave | Ballenarcas | 2026-12-03 | 10,02 | 11,70 | 1,68 | 0/0/0 | #90 | solo API; sin vueltas (spec aprobada a la primera en la puerta 2); modifica `tarifa-prestamo` (R7); conflicto textual previsto con la rama `us-22-recargo-exceso` en `routes/prestamos.ts` |
 | CR1 | US-16 Cobrar el recargo de devolución libre | Ballenarcas | 2026-12-03 | 16,03 | 17,25 | 1,22 | 0/0/0 | #91 | aplazada en la puerta 1 y retomada a las 16:45; modifica `tarifa-prestamo`; preguntas abiertas (opción B, NULL) resueltas en la puerta 2; tras APPROVED hubo que corregir el formato del delta para archivar (no cuenta como vuelta) |
 | CR1 | **Total CR1** (US-12 a US-17, incluye historias y publicación) | Ballenarcas | 2026-12-03 | 8,48 | 17,25 | 8,77 | 4/1/1 | #67, #73, #84, #87, #88, #91 | vueltas de spec: US-12, US-13, US-14, US-15 (decisiones pedidas en la puerta 2); tests: US-12 (falso positivo); código: US-17 |

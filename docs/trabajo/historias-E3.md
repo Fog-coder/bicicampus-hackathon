@@ -128,10 +128,10 @@ Escenario: recargo sobre el importe topado (R4)
 
 CA2
 Escenario: el recargo no cuenta para el tope (R4)
-  Dado que u1 ya devolvió hoy un préstamo `excedido` de bici con `importeCent` = 600 (tope de tarifas alcanzado) y `recargoCent` = 500, de modo que las tarifas de hoy suman 600 y el recargo no se suma a ese total
-  Y u1 tiene hoy un segundo préstamo de patinete con `minutos` = 10 (200 sin tope)
-  Cuando u1 devuelve el patinete el mismo día
-  Entonces `importeCent` = 0 y `recargoCent` = 0, porque las tarifas de hoy ya suman 600 (el tope) y el recargo de 500 no cuenta para él
+  Dado que u1 devolvió hoy un préstamo `excedido` de bici con `importeCent` = 300 y `recargoCent` = 500, de modo que las tarifas de hoy suman 300 (el recargo no cuenta para el tope)
+  Y u1 tiene un préstamo de patinete con `minutos` = 10 (200 sin tope) que no está `excedido`
+  Cuando u1 devuelve el patinete hoy
+  Entonces `importeCent` = 200, `recargoCent` = 0 y `totalCent` = 200 (si el recargo contara para el tope, quedarían 0 de margen y saldría 0)
 
 CA3
 Escenario: sin exceso no hay recargo (R4)
