@@ -58,3 +58,15 @@ CREATE TABLE IF NOT EXISTS zona (
   nombre TEXT NOT NULL,
   tipo TEXT NOT NULL CHECK (tipo IN ('LIBRE','PROHIBIDA'))
 );
+
+CREATE TABLE IF NOT EXISTS incidencia (
+  id TEXT PRIMARY KEY,
+  vehiculo_id TEXT NOT NULL REFERENCES vehiculo(id),
+  usuario_id TEXT NOT NULL REFERENCES usuario(id),
+  tipo TEXT NOT NULL CHECK (tipo IN ('FRENOS','PINCHAZO','BATERIA','LUCES','CADENA','OTRO')),
+  gravedad TEXT NOT NULL CHECK (gravedad IN ('GRAVE','LEVE')),
+  descripcion TEXT NOT NULL CHECK (length(descripcion) BETWEEN 5 AND 200),
+  estado TEXT NOT NULL CHECK (estado IN ('ABIERTA','EN_REPARACION','RESUELTA')),
+  creada_en TEXT NOT NULL,
+  resuelta_en TEXT
+);
