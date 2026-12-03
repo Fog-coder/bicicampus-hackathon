@@ -42,3 +42,8 @@ Formato: `- AAAA-MM-DD · <decisión> — <motivo> (<enlace>)`
 - 2026-12-02 · US-5 (Puerta 1): «Batería ≥» vacío por defecto; el 20 del wireframe es solo un ejemplo — con 20 por defecto «Tipo = Todos» ocultaría las bicis (R5)
 - 2026-12-02 · US-5 (Puerta 2): añadido CA10 — si `GET /api/estaciones` falla (red o no 200) se muestra `<p role="alert">No se pudieron cargar las estaciones</p>` y la pantalla no se rompe; motivo: `App.test.tsx` monta `<App />` sin simular `fetch` y un rechazo no capturado hace fallar `npm test`
 - 2026-12-02 · US-5 (Puerta 2): los fallos de `GET /api/vehiculos` y `GET /api/estaciones/:id` se capturan en silencio (sin mensaje ni CA), por el mismo motivo: en Node el `fetch` con ruta relativa rechaza en cada llamada y la carga inicial de vehículos haría fallar `npm test`
+- 2026-12-03 · US-6 (Puerta 2): servicio de reservas en [07:00, 22:00): a las 22:00 exactas se rechaza con `FUERA_DE_SERVICIO` (la épica decía «de 07:00 a 22:00» sin precisar); añadido CA15 — issue #43
+- 2026-12-03 · US-6 (Puerta 2): el usuario de demo se identifica con la cabecera `X-Usuario-Id` (u1–u5), sin login; la UI de US-11 la enviará desde el selector
+- 2026-12-03 · US-6 (Puerta 2): R3 no guarda estado de bloqueo; se calcula desde `prestamo` con `estaBloqueado` (E3 R5) y los tests lo simulan con dos préstamos `excedido` de u3; E3 reutiliza la función
+- 2026-12-03 · US-6 (Puerta 2): modelo compartido US-6..US-10 (`usuario`, `reserva`, `prestamo`; fechas ISO UTC) y todos los errores de reserva con HTTP 409
+- 2026-12-03 · US-6 (código): cabecera ausente o usuario desconocido → 422 `VALIDATION_ERROR`; vehículo inexistente → 404 `NOT_FOUND` con `{ code, message }`; no están en la spec ni tienen CA (aceptado por code-reviewer) — #49

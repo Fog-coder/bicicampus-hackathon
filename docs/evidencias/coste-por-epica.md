@@ -12,8 +12,9 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 | Épica | Historias | Coste $ | $ por historia |
 |---|---|---|---|
 | E1 | 5 de 5 | 7,01 | 1,40 |
+| E2 | 1 de 6 | 1,95 | — |
 | infra | — | 1,47 | — |
-| **Total** | | **8,48** | coincide con `budget.js report` |
+| **Total** | | **10,43** | E1 e infra se midieron en otra máquina; E2 en esta (`budget.js report` = 3,18 $ a 2026-12-03) |
 
 ## Historias
 
@@ -28,3 +29,5 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 | infra | entre US-4 y US-5 | Ballenarcas | 2026-12-02 | 6,85 | 7,20 | 0,35 | — | — | sin medir en su momento; incluye ~0,27 del paso de historias de US-5 |
 | E1 | US-5 Pantalla de estaciones y vehículos | Ballenarcas | 2026-12-02 | 7,20 | 8,36 | 1,16 | 1/1/1 | #39 | solo UI; el inicio se midió tras publicar el issue (el paso de historias, ~0,27, no está incluido); vuelta de spec = CA10 pedido en la puerta 2; tests = error de tipos del build; código = color del semáforo |
 | infra | después de US-5 | Ballenarcas | 2026-12-02 | 8,36 | 8,48 | 0,12 | — | — | sin medir en su momento; memoria y PR de US-5 |
+| E2 | Historias US-6 a US-11 (paso 1) | jorge | 2026-12-03 | 1,23 | 1,70 | 0,47 | 1/—/— | #43–#48 | story-creator, aprobación y publicación de los 6 issues |
+| E2 | US-6 Reservar un vehículo | jorge | 2026-12-03 | 1,70 | 3,18 | 1,48 | 1/1/0 | #49 | vuelta de spec = CA15 (22:00 exacto) pedido en la puerta 2; tests = `message` no comprobado en los 409; incluye arreglar `npm ci` en la máquina |
