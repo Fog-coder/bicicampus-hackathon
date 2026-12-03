@@ -82,3 +82,30 @@ const MS_POR_MINUTO = 60_000;
 export function calcularMinutos(inicio: Date, fin: Date): number {
   return Math.ceil((fin.getTime() - inicio.getTime()) / MS_POR_MINUTO);
 }
+
+// R11: el patinete pierde 1 % de batería cada 3 minutos (parte entera); la bici no tiene batería.
+export function bateriaTrasDevolucion(
+  tipo: TipoVehiculo,
+  bateria: number | null,
+  minutos: number,
+): number | null {
+  if (tipo !== 'PATINETE' || bateria === null) return bateria;
+  return Math.max(0, bateria - Math.floor(minutos / 3));
+}
+
+const LIMITE_USO_MS = 240 * MS_POR_MINUTO;
+
+// R12: un préstamo supera 4 h si la duración real es estrictamente mayor que 4 h exactas.
+export function superaLimite(inicio: Date, fin: Date): boolean {
+  return fin.getTime() - inicio.getTime() > LIMITE_USO_MS;
+}
+
+// R12 (mantenimiento): ids de los préstamos EN_CURSO que superan 4 h a `now`, en el orden recibido.
+export function prestamosAExceder(
+  prestamos: { id: string; estado: 'EN_CURSO' | 'FINALIZADO'; inicio: Date }[],
+  now: Date,
+): string[] {
+  return prestamos
+    .filter((p) => p.estado === 'EN_CURSO' && superaLimite(p.inicio, now))
+    .map((p) => p.id);
+}
