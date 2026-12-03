@@ -4,7 +4,7 @@ Cada persona ejecuta `node .claude/hooks/budget.js report` en su máquina y aña
 
 | Persona | Total $ de 50 $ | Fecha | Qué hizo en su máquina |
 |---|---|---|---|
-| Ballenarcas | 8,48 | 2026-12-02 | E1 completa con `/ciclo` (US-1 a US-5, incluida la pantalla) y el diseño de agentes en la sesión del CLI |
+| rubenmuqui | 10,31 (21 %, 2 sesiones) | 2026-12-03 16:11 | E1 completa con `/ciclo` (US-1 a US-5, incluida la pantalla) y el diseño de agentes en la sesión del CLI; hasta US-23 fusionada en `main` |
 | Fog-coder | 14,99 | 2026-12-03 | E4 con `/ciclo`: historias US-26 a US-32 (#75–#81) e implementación de US-26, US-27, US-28 y US-30; además, sesiones del 1 y 2 de diciembre (4,94 $) |
 | _(resto del equipo)_ | | | |
 
