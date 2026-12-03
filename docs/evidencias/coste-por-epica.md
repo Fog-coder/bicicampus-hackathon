@@ -13,7 +13,7 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 |---|---|---|---|
 | E1 | 5 de 5 | 7,01 | 1,40 |
 | E2 | 6 de 6 | 7,50 | — |
-| E3 | 4 de 7 | 4,16 | — |
+| E3 | 5 de 7 | 5,90 | — |
 | E3 | 2 de 7 | 1,17 | — |
 | E4 | 1 de 7 | 1,73 | — |
 | E3 | 3 de 7 | 2,79 | — |
@@ -53,3 +53,4 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 | E3 | US-22 Aplicar el recargo por exceso de uso | Ballenarcas | 2026-12-03 | 6,12 | 7,49 | 1,37 | 1/0/0 | #89 | vuelta de spec = CA2 de la historia reescrito en la puerta 2 (opción A) por no distinguir la regla; tests y código sin vueltas; el total de E3 suma US-20, US-21 y US-22 (US-19 no es medible) |
 | CR1 | US-17 Recoger un vehículo y devolverlo a una estación | Ballenarcas | 2026-12-03 | 14,65 | 15,87 | 1,22 | 0/0/1 | #88 | spec nueva `recogida-vehiculo`; sin vueltas de spec (CA7 mantenido y preguntas abiertas resueltas en la puerta 2); código = orden del 404 antes del rol (v1 de código) |
 | E4 | US-27 Poner el vehículo en avería por una incidencia grave | Ballenarcas | 2026-12-03 | 7,57 | 9,21 | 1,64 | 0/0/0 | #85 | solo API; sin vueltas (spec aprobada a la primera en la puerta 2); modifica `reporte-incidencias` y `devolucion-vehiculo` (R10) |
+| E3 | US-23 Bloquear al usuario por excesos repetidos | Ballenarcas | 2026-12-03 | 7,63 | 9,37 | 1,74 | 1/0/0 | #96 | vuelta de spec = CA5 (UI) movido a US-25 y CA2 aceptado como regresión en la puerta 2; tests y código sin vueltas; el total de E3 suma US-20 a US-23 (US-19 no es medible) |
