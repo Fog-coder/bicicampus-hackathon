@@ -12,9 +12,9 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 | Épica | Historias | Coste $ | $ por historia |
 |---|---|---|---|
 | E1 | 5 de 5 | 7,01 | 1,40 |
-| E2 | 3 de 6 | 4,36 | — |
+| E2 | 6 de 6 | 7,50 | — |
 | infra | — | 1,47 | — |
-| **Total** | | **12,84** | E1 e infra se midieron en otra máquina; E2 en esta (`budget.js report` = 5,51 $ a 2026-12-03) |
+| **Total** | | **15,98** | E1 e infra se midieron en otra máquina; E2 en esta (el contador de `budget.js report` se reinició varias veces; US-9 no es medible y no suma: E2 es cota inferior) |
 
 ## Historias
 
