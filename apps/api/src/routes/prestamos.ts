@@ -6,24 +6,34 @@ import type { Reloj } from '../app.js';
 import {
   bateriaTrasDevolucion,
   calcularMinutos,
+  contarDevolucionesLibres,
   generarCodigoPrestamo,
   superaLimite,
   validarDesbloqueo,
   validarDevolucion,
+  validarDevolucionLibre,
   type CodigoErrorDesbloqueo,
   type CodigoErrorDevolucion,
+  type CodigoErrorDevolucionLibre,
 } from '../domain/prestamos.js';
 import { estaBloqueado } from '../domain/usuarios.js';
 import type { EstadoVehiculo, TipoVehiculo } from '../domain/estaciones.js';
 
 const schemaCabecera = z.object({ 'x-usuario-id': z.string().min(1) });
 const schemaParams = z.object({ id: z.string().min(1) });
-const schemaDevolver = z.object({ estacionId: z.string().min(1) });
+// Exactamente uno de los dos: estación o zona libre.
+const schemaDevolver = z.union([
+  z.object({ estacionId: z.string().min(1) }).strict(),
+  z.object({ zonaId: z.string().min(1) }).strict(),
+]);
 
-const MENSAJES_DEVOLUCION: Record<CodigoErrorDevolucion, string> = {
+const MENSAJES_DEVOLUCION: Record<CodigoErrorDevolucion | CodigoErrorDevolucionLibre, string> = {
   NO_ES_TITULAR: 'Solo el usuario que retiró el vehículo puede devolverlo',
   ESTACION_NO_OPERATIVA: 'La estación de devolución no existe o no está operativa',
   ESTACION_LLENA: 'La estación de devolución no tiene docks libres',
+  DEVOLUCION_LIBRE_NO_PERMITIDA: 'Solo los patinetes se pueden devolver en una zona libre',
+  ZONA_PROHIBIDA: 'La zona indicada está prohibida para devolver vehículos',
+  DEVOLUCION_LIBRE_BLOQUEADA: 'Has alcanzado el máximo de 3 devoluciones en zona libre en 7 días',
 };
 
 const MENSAJES: Record<CodigoErrorDesbloqueo, string> = {
@@ -203,7 +213,8 @@ export function prestamosRouter(db: Database.Database, now: Reloj) {
 
     const usuarioId = cabecera.data['x-usuario-id'];
     const prestamoId = params.data.id;
-    const estacionId = cuerpo.data.estacionId;
+    const estacionId = 'estacionId' in cuerpo.data ? cuerpo.data.estacionId : null;
+    const zonaId = 'zonaId' in cuerpo.data ? cuerpo.data.zonaId : null;
 
     const prestamo = db
       .prepare(
@@ -223,46 +234,74 @@ export function prestamosRouter(db: Database.Database, now: Reloj) {
       | undefined;
     if (!prestamo) return res.status(404).json({ code: 'NOT_FOUND', message: 'Préstamo no encontrado' });
 
-    const estacion = db.prepare('SELECT id, capacidad, activa FROM estacion WHERE id = ?').get(estacionId) as
-      | { id: string; capacidad: number; activa: number }
-      | undefined;
-    const presentes = (
-      db
-        .prepare(
-          `SELECT COUNT(*) AS n FROM vehiculo
-           WHERE estacion_id = ? AND estado IN ('DISPONIBLE','RESERVADO','AVERIADO')`,
-        )
-        .get(estacionId) as { n: number }
-    ).n;
+    const instante = now();
+    const vehiculoFila = db
+      .prepare('SELECT tipo, bateria FROM vehiculo WHERE id = ?')
+      .get(prestamo.vehiculo_id) as { tipo: TipoVehiculo; bateria: number | null };
 
-    const motivo = validarDevolucion({
-      usuarioId,
-      titularId: prestamo.usuario_id,
-      estacion: estacion ? { activa: estacion.activa === 1 } : null,
-      docksLibres: estacion ? estacion.capacidad - presentes : 0,
-    });
+    let motivo: CodigoErrorDevolucion | CodigoErrorDevolucionLibre | null;
+    if (zonaId === null) {
+      const estacion = db.prepare('SELECT id, capacidad, activa FROM estacion WHERE id = ?').get(estacionId) as
+        | { id: string; capacidad: number; activa: number }
+        | undefined;
+      const presentes = (
+        db
+          .prepare(
+            `SELECT COUNT(*) AS n FROM vehiculo
+             WHERE estacion_id = ? AND estado IN ('DISPONIBLE','RESERVADO','AVERIADO')`,
+          )
+          .get(estacionId) as { n: number }
+      ).n;
+
+      motivo = validarDevolucion({
+        usuarioId,
+        titularId: prestamo.usuario_id,
+        estacion: estacion ? { activa: estacion.activa === 1 } : null,
+        docksLibres: estacion ? estacion.capacidad - presentes : 0,
+      });
+    } else {
+      const zona = db.prepare('SELECT tipo FROM zona WHERE id = ?').get(zonaId) as
+        | { tipo: 'LIBRE' | 'PROHIBIDA' }
+        | undefined;
+      if (!zona) return res.status(422).json({ code: 'VALIDATION_ERROR', message: 'La zona indicada no existe' });
+
+      const finesLibres = (
+        db
+          .prepare(
+            `SELECT fin FROM prestamo WHERE usuario_id = ? AND estado = 'FINALIZADO' AND zona_destino_id IS NOT NULL`,
+          )
+          .all(usuarioId) as { fin: string }[]
+      ).map((f) => new Date(f.fin));
+
+      motivo = validarDevolucionLibre({
+        usuarioId,
+        titularId: prestamo.usuario_id,
+        tipo: vehiculoFila.tipo,
+        zona,
+        devolucionesLibresEnVentana: contarDevolucionesLibres(finesLibres, instante),
+      });
+    }
     if (motivo) return res.status(409).json({ code: motivo, message: MENSAJES_DEVOLUCION[motivo] });
 
-    const instante = now();
     const inicio = new Date(prestamo.inicio);
     const minutos = calcularMinutos(inicio, instante);
     const fin = instante.toISOString();
     const excedido = superaLimite(inicio, instante);
-
-    const vehiculoFila = db
-      .prepare('SELECT tipo, bateria FROM vehiculo WHERE id = ?')
-      .get(prestamo.vehiculo_id) as { tipo: TipoVehiculo; bateria: number | null };
     const bateria = bateriaTrasDevolucion(vehiculoFila.tipo, vehiculoFila.bateria, minutos);
 
     const devolver = db.transaction(() => {
       db.prepare(
-        `UPDATE prestamo SET estado = 'FINALIZADO', fin = ?, estacion_destino_id = ?, minutos = ?, excedido = ? WHERE id = ?`,
-      ).run(fin, estacionId, minutos, excedido ? 1 : 0, prestamoId);
-      db.prepare(`UPDATE vehiculo SET estado = 'DISPONIBLE', estacion_id = ?, bateria = ? WHERE id = ?`).run(
-        estacionId,
-        bateria,
-        prestamo.vehiculo_id,
-      );
+        `UPDATE prestamo SET estado = 'FINALIZADO', fin = ?, estacion_destino_id = ?, zona_destino_id = ?, minutos = ?, excedido = ? WHERE id = ?`,
+      ).run(fin, estacionId, zonaId, minutos, excedido ? 1 : 0, prestamoId);
+      if (zonaId === null) {
+        db.prepare(
+          `UPDATE vehiculo SET estado = 'DISPONIBLE', estacion_id = ?, zona_id = NULL, bateria = ? WHERE id = ?`,
+        ).run(estacionId, bateria, prestamo.vehiculo_id);
+      } else {
+        db.prepare(
+          `UPDATE vehiculo SET estado = 'FUERA_DE_ESTACION', estacion_id = NULL, zona_id = ?, bateria = ? WHERE id = ?`,
+        ).run(zonaId, bateria, prestamo.vehiculo_id);
+      }
     });
     devolver();
 

@@ -1,5 +1,5 @@
 export type TipoVehiculo = 'BICI' | 'PATINETE';
-export type EstadoVehiculo = 'DISPONIBLE' | 'RESERVADO' | 'EN_USO' | 'AVERIADO';
+export type EstadoVehiculo = 'DISPONIBLE' | 'RESERVADO' | 'EN_USO' | 'AVERIADO' | 'FUERA_DE_ESTACION';
 export type Semaforo = 'VACIA' | 'LLENA' | 'NORMAL';
 
 // Un EN_USO ya salió de la estación: no ocupa dock.
