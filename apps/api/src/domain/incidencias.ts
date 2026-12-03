@@ -1,4 +1,4 @@
-import type { TipoVehiculo } from './estaciones.js';
+import type { EstadoVehiculo, TipoVehiculo } from './estaciones.js';
 
 export type TipoIncidencia = 'FRENOS' | 'PINCHAZO' | 'BATERIA' | 'LUCES' | 'CADENA' | 'OTRO';
 export type GravedadIncidencia = 'GRAVE' | 'LEVE';
@@ -48,4 +48,22 @@ export function validarReporte(i: {
   if (esDuplicada(i.propias, i.vehiculo.id, i.tipo)) return 'INCIDENCIA_DUPLICADA';
   if (superaLimiteDiario(i.propias.map((p) => p.creadaEn), i.now)) return 'LIMITE_INCIDENCIAS';
   return null;
+}
+
+// shortcut: FUERA_DE_ESTACION no tiene CA en US-27 (sin cambio), revisar en US-31.
+export function efectoIncidencia(
+  gravedad: GravedadIncidencia,
+  estadoVehiculo: EstadoVehiculo,
+): { estado: EstadoVehiculo; anulaReserva: boolean } {
+  if (gravedad === 'LEVE' || estadoVehiculo === 'EN_USO' || estadoVehiculo === 'FUERA_DE_ESTACION') {
+    return { estado: estadoVehiculo, anulaReserva: false };
+  }
+  return { estado: 'AVERIADO', anulaReserva: estadoVehiculo === 'RESERVADO' };
+}
+
+// Una GRAVE sin resolver (de cualquier usuario) deja el vehículo averiado al devolverlo.
+export function estadoAlDevolver(
+  incidencias: { gravedad: GravedadIncidencia; estado: EstadoIncidencia }[],
+): 'DISPONIBLE' | 'AVERIADO' {
+  return incidencias.some((i) => i.gravedad === 'GRAVE' && i.estado !== 'RESUELTA') ? 'AVERIADO' : 'DISPONIBLE';
 }
