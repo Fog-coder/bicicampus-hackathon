@@ -6,6 +6,7 @@ import { vehiculosRouter } from './routes/vehiculos.js';
 import { reservasRouter } from './routes/reservas.js';
 import { prestamosRouter } from './routes/prestamos.js';
 import { mantenimientoRouter } from './routes/mantenimiento.js';
+import { zonasRouter } from './routes/zonas.js';
 
 export type Reloj = () => Date;
 
@@ -23,6 +24,7 @@ export function createApp(db: Database.Database, now: Reloj = () => new Date()) 
   app.use('/api', reservasRouter(db, now));
   app.use('/api', prestamosRouter(db, now));
   app.use('/api', mantenimientoRouter(db, now));
+  app.use('/api', zonasRouter(db));
   app.use(errorHandler);
   return app;
 }
