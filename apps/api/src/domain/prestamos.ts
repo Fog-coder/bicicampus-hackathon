@@ -76,7 +76,36 @@ export function validarDevolucion(i: {
   return null;
 }
 
+export type CodigoErrorDevolucionLibre =
+  | 'NO_ES_TITULAR'
+  | 'DEVOLUCION_LIBRE_NO_PERMITIDA'
+  | 'ZONA_PROHIBIDA'
+  | 'DEVOLUCION_LIBRE_BLOQUEADA';
+
+const MAX_DEVOLUCIONES_LIBRES = 3;
+
+// Devuelve el primer fallo en orden R7, solo patinetes, zona no PROHIBIDA, límite 3 en 7×24 h, o null.
+export function validarDevolucionLibre(i: {
+  usuarioId: string; // quien devuelve
+  titularId: string; // prestamo.usuarioId
+  tipo: TipoVehiculo; // tipo del vehículo
+  zona: { tipo: 'LIBRE' | 'PROHIBIDA' };
+  devolucionesLibresEnVentana: number; // resultado de contarDevolucionesLibres
+}): CodigoErrorDevolucionLibre | null {
+  if (i.usuarioId !== i.titularId) return 'NO_ES_TITULAR';
+  if (i.tipo === 'BICI') return 'DEVOLUCION_LIBRE_NO_PERMITIDA';
+  if (i.zona.tipo === 'PROHIBIDA') return 'ZONA_PROHIBIDA';
+  if (i.devolucionesLibresEnVentana >= MAX_DEVOLUCIONES_LIBRES) return 'DEVOLUCION_LIBRE_BLOQUEADA';
+  return null;
+}
+
 const MS_POR_MINUTO = 60_000;
+const VENTANA_LIBRES_MS = 7 * 24 * 60 * MS_POR_MINUTO;
+
+// Cuenta los fines en la ventana móvil de 7×24 h que termina en now (fin <= now).
+export function contarDevolucionesLibres(fines: Date[], now: Date): number {
+  return fines.filter((f) => f.getTime() <= now.getTime() && now.getTime() - f.getTime() < VENTANA_LIBRES_MS).length;
+}
 
 // Minutos entre inicio y fin, redondeados hacia arriba.
 export function calcularMinutos(inicio: Date, fin: Date): number {
