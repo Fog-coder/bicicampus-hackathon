@@ -61,6 +61,20 @@ export function efectoIncidencia(
   return { estado: 'AVERIADO', anulaReserva: estadoVehiculo === 'RESERVADO' };
 }
 
+// R7 (US-28): GRAVE del titular, sobre el vehículo del préstamo, creada desde el inicio (sin `estado`).
+export function titularReportoGrave(
+  incidencias: { vehiculoId: string; usuarioId: string; gravedad: GravedadIncidencia; creadaEn: Date }[],
+  prestamo: { usuarioId: string; vehiculoId: string; inicio: Date },
+): boolean {
+  return incidencias.some(
+    (i) =>
+      i.usuarioId === prestamo.usuarioId &&
+      i.vehiculoId === prestamo.vehiculoId &&
+      i.gravedad === 'GRAVE' &&
+      i.creadaEn.getTime() >= prestamo.inicio.getTime(),
+  );
+}
+
 // Una GRAVE sin resolver (de cualquier usuario) deja el vehículo averiado al devolverlo.
 export function estadoAlDevolver(
   incidencias: { gravedad: GravedadIncidencia; estado: EstadoIncidencia }[],
