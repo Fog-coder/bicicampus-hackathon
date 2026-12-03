@@ -108,6 +108,9 @@ describe('[US-7] Desbloquear un vehículo', () => {
       minutos: null,
       estado: 'EN_CURSO',
       excedido: 0,
+      importe_cent: null,
+      recargo_cent: null,
+      bono_aplicado: null,
     });
     const v = vehiculoDe(db, 'B-001');
     expect(v.estado).toBe('EN_USO');
