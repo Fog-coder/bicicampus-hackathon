@@ -18,3 +18,4 @@ El glosario del dominio está en `docs/epicas/E0.md`. Aquí solo va cómo se lla
 | Préstamo | `prestamo` | Tabla creada en US-6 (la usan US-7 a US-10); `estado` `EN_CURSO`/`FINALIZADO`, `excedido` 0/1 | `reserva-vehiculo` | US-6 (#43) |
 | Desbloqueo de vehículo | `prestamo` | `POST /api/vehiculos/:id/desbloquear` (cabecera `X-Usuario-Id`, 201 con el préstamo `EN_CURSO`); funciones puras `validarDesbloqueo` y `generarCodigoPrestamo` (`domain/prestamos.ts`) | `desbloqueo-vehiculo` | US-7 (#44) |
 | Mantenimiento de reservas | `reserva`, `vehiculo` | `POST /api/mantenimiento/ejecutar` (200 `{ reservasCaducadas }`); función pura `reservasACaducar` (`domain/reservas.ts`) | `mantenimiento-reservas` | US-8 (#45) |
+| Devolución de vehículo | `prestamo`, `vehiculo` | `POST /api/prestamos/:id/devolver` (cabecera `X-Usuario-Id`, cuerpo `{ estacionId }`, 200); funciones puras `validarDevolucion` y `calcularMinutos` (`domain/prestamos.ts`) | `devolucion-vehiculo` | US-9 (#46) |
