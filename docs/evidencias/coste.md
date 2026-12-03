@@ -6,6 +6,7 @@ Cada persona ejecuta `node .claude/hooks/budget.js report` en su máquina y aña
 |---|---|---|---|
 | rubenmuqui | 10,31 (21 %, 2 sesiones) | 2026-12-03 16:11 | E1 completa con `/ciclo` (US-1 a US-5, incluida la pantalla) y el diseño de agentes en la sesión del CLI; hasta US-23 fusionada en `main` |
 | Fog-coder | 14,99 | 2026-12-03 | E4 con `/ciclo`: historias US-26 a US-32 (#75–#81) e implementación de US-26, US-27, US-28 y US-30; además, sesiones del 1 y 2 de diciembre (4,94 $) |
+| jorge                | 9,03            | 2026-12-03 | E2 (US-6 a US-11) y, tras ella, CR2 con `/ciclo` hasta la spec y los tests de US-33; 3 sesiones del CLI, todas con Sonnet 5.5. El contador se reinició varias veces durante E2, así que es el acumulado actual de la máquina |
 | _(resto del equipo)_ | | | |
 
 `budget.js` solo cuenta las sesiones del CLI. Los arreglos del sistema de agentes hechos desde la app de escritorio (PR #37 y #40) no aparecen aquí.
