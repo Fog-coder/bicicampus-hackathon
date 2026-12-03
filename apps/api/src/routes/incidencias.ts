@@ -7,13 +7,17 @@ import type { EstadoVehiculo, TipoVehiculo } from '../domain/estaciones.js';
 import {
   efectoIncidencia,
   gravedadDeTipo,
+  ordenarCola,
+  puedeVerCola,
   validarReporte,
   type CodigoErrorReporte,
   type EstadoIncidencia,
+  type GravedadIncidencia,
   type TipoIncidencia,
 } from '../domain/incidencias.js';
 
 const schemaCabecera = z.object({ 'x-usuario-id': z.string().min(1) });
+const schemaEstado = z.object({ estado: z.enum(['ABIERTA', 'EN_REPARACION', 'RESUELTA']) });
 const schemaParams = z.object({ id: z.string().min(1) });
 const schemaTipo = z.object({
   tipo: z.enum(['FRENOS', 'PINCHAZO', 'BATERIA', 'LUCES', 'CADENA', 'OTRO']),
@@ -30,9 +34,57 @@ const MENSAJES: Record<CodigoErrorReporte, string> = {
 
 type FilaVehiculo = { id: string; tipo: TipoVehiculo; estado: EstadoVehiculo };
 type FilaIncidencia = { vehiculo_id: string; tipo: TipoIncidencia; estado: EstadoIncidencia; creada_en: string };
+type FilaCola = {
+  id: string;
+  vehiculo_id: string;
+  usuario_id: string;
+  tipo: TipoIncidencia;
+  gravedad: GravedadIncidencia;
+  descripcion: string;
+  estado: EstadoIncidencia;
+  creada_en: string;
+  resuelta_en: string | null;
+};
 
 export function incidenciasRouter(db: Database.Database, now: Reloj) {
   const router = Router();
+
+  // US-29: cola del operario, filtrada por estado y ordenada por gravedad y antigüedad (R10).
+  router.get('/incidencias', (req, res) => {
+    const cabecera = schemaCabecera.safeParse(req.headers);
+    if (!cabecera.success) {
+      return res.status(422).json({ code: 'VALIDATION_ERROR', message: 'Falta la cabecera X-Usuario-Id' });
+    }
+    const usuario = db.prepare('SELECT rol FROM usuario WHERE id = ?').get(cabecera.data['x-usuario-id']) as
+      | { rol: 'USUARIO' | 'OPERARIO' | 'GESTOR' }
+      | undefined;
+    if (!usuario) return res.status(422).json({ code: 'VALIDATION_ERROR', message: 'Usuario desconocido' });
+    if (!puedeVerCola(usuario.rol)) {
+      return res.status(409).json({ code: 'ROL_NO_AUTORIZADO', message: 'Solo el operario puede ver la cola de incidencias' });
+    }
+
+    const estado = schemaEstado.safeParse(req.query);
+    if (!estado.success) return res.status(422).json({ code: 'VALIDATION_ERROR', message: estado.error.message });
+
+    const filas = db
+      .prepare(
+        `SELECT id, vehiculo_id, usuario_id, tipo, gravedad, descripcion, estado, creada_en, resuelta_en
+         FROM incidencia WHERE estado = ?`,
+      )
+      .all(estado.data.estado) as FilaCola[];
+    const incidencias = filas.map((f) => ({
+      id: f.id,
+      vehiculoId: f.vehiculo_id,
+      usuarioId: f.usuario_id,
+      tipo: f.tipo,
+      gravedad: f.gravedad,
+      descripcion: f.descripcion,
+      estado: f.estado,
+      creadaEn: new Date(f.creada_en),
+      resueltaEn: f.resuelta_en,
+    }));
+    res.json(ordenarCola(incidencias).map((i) => ({ ...i, creadaEn: i.creadaEn.toISOString() })));
+  });
 
   router.post('/vehiculos/:id/incidencias', (req, res) => {
     const cabecera = schemaCabecera.safeParse(req.headers);

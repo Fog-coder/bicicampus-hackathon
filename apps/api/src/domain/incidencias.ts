@@ -75,6 +75,19 @@ export function titularReportoGrave(
   );
 }
 
+// US-29: solo el operario ve la cola de incidencias.
+export function puedeVerCola(rol: 'USUARIO' | 'OPERARIO' | 'GESTOR'): boolean {
+  return rol === 'OPERARIO';
+}
+
+// US-29 (R10): GRAVE antes que LEVE; a igual gravedad, la más antigua primero. No muta la entrada.
+export function ordenarCola<T extends { gravedad: GravedadIncidencia; creadaEn: Date }>(incidencias: T[]): T[] {
+  const peso = (g: GravedadIncidencia) => (g === 'GRAVE' ? 0 : 1);
+  return [...incidencias].sort(
+    (a, b) => peso(a.gravedad) - peso(b.gravedad) || a.creadaEn.getTime() - b.creadaEn.getTime(),
+  );
+}
+
 // Una GRAVE sin resolver (de cualquier usuario) deja el vehículo averiado al devolverlo.
 export function estadoAlDevolver(
   incidencias: { gravedad: GravedadIncidencia; estado: EstadoIncidencia }[],

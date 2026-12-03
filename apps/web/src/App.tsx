@@ -37,13 +37,34 @@ type Prestamo = {
 
 type FichaVehiculo = { vehiculo: Vehiculo; estado: string };
 
+type Incidencia = {
+  id: string;
+  vehiculoId: string;
+  usuarioId: string;
+  tipo: string;
+  gravedad: 'GRAVE' | 'LEVE';
+  descripcion: string;
+  estado: string;
+  creadaEn: string;
+  resueltaEn: string | null;
+};
+
+const ETIQUETA_TIPO_INCIDENCIA: Record<string, string> = {
+  FRENOS: 'Frenos',
+  PINCHAZO: 'Pinchazo',
+  BATERIA: 'Batería',
+  LUCES: 'Luces',
+  CADENA: 'Cadena',
+  OTRO: 'Otro',
+};
+
 // Usuarios semilla de E0 (usuario de demo, sin login).
-const USUARIOS = [
-  { id: 'u1', nombre: 'Laia Ferrer' },
-  { id: 'u2', nombre: 'Marc Soler' },
-  { id: 'u3', nombre: 'Nerea Climent' },
-  { id: 'u4', nombre: 'Pau Gisbert' },
-  { id: 'u5', nombre: 'Joan Martí' },
+const USUARIOS: { id: string; nombre: string; rol: 'USUARIO' | 'OPERARIO' | 'GESTOR' }[] = [
+  { id: 'u1', nombre: 'Laia Ferrer', rol: 'USUARIO' },
+  { id: 'u2', nombre: 'Marc Soler', rol: 'USUARIO' },
+  { id: 'u3', nombre: 'Nerea Climent', rol: 'USUARIO' },
+  { id: 'u4', nombre: 'Pau Gisbert', rol: 'OPERARIO' },
+  { id: 'u5', nombre: 'Joan Martí', rol: 'GESTOR' },
 ];
 
 // Clase de la etiqueta del semáforo (index.css); el punto de color va por data-semaforo.
@@ -107,6 +128,10 @@ export function App() {
   const [fichaVehiculo, setFichaVehiculo] = useState<FichaVehiculo | null>(null);
   const [errorFicha, setErrorFicha] = useState<string | null>(null);
   const [errorPrestamo, setErrorPrestamo] = useState<string | null>(null);
+  const [incidencias, setIncidencias] = useState<Incidencia[]>([]);
+  const [errorCola, setErrorCola] = useState<string | null>(null);
+
+  const esOperario = USUARIOS.find((u) => u.id === usuario)?.rol === 'OPERARIO';
 
   useEffect(() => {
     getJson<Estacion[]>('/api/estaciones')
@@ -153,6 +178,30 @@ export function App() {
       cancelled = true;
     };
   }, [usuario]);
+
+  // Cola del operario (US-29): solo existe y se pide con un usuario de rol OPERARIO.
+  useEffect(() => {
+    if (!esOperario) return;
+    let cancelled = false;
+    setIncidencias([]);
+    setErrorCola(null);
+    fetch('/api/incidencias?estado=ABIERTA', { headers: { 'X-Usuario-Id': usuario } })
+      .then(async (r) => {
+        if (!r.ok) {
+          const texto = await textoError(r);
+          if (!cancelled) setErrorCola(texto);
+          return;
+        }
+        const d = (await r.json()) as Incidencia[];
+        if (!cancelled) setIncidencias(d);
+      })
+      .catch(() => {
+        // Fallo de red o respuesta sin código: lista vacía sin mensaje (fuera de alcance de US-29)
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [usuario, esOperario]);
 
   function verFicha(id: string) {
     // shortcut: un fallo de la ficha la oculta sin mensaje (fuera de alcance de US-5)
@@ -269,6 +318,30 @@ export function App() {
               {errorPrestamo}
             </p>
           )}
+        </section>
+      )}
+
+      {esOperario && (
+        <section aria-label="Cola del operario" className="panel">
+          <h2>Cola del operario</h2>
+          {errorCola && (
+            <p role="alert" className="alerta">
+              {errorCola}
+            </p>
+          )}
+          {incidencias.length === 0 && !errorCola && <p>No hay incidencias abiertas</p>}
+          <ul aria-label="Cola de incidencias" className="lista">
+            {incidencias.map((i) => (
+              <li key={i.id} className="fila">
+                <span className={`etiqueta ${i.gravedad === 'GRAVE' ? 'error' : 'aviso'}`}>{i.gravedad}</span>
+                <span className="cifra">{i.vehiculoId}</span>
+                <span>{ETIQUETA_TIPO_INCIDENCIA[i.tipo] ?? i.tipo}</span>
+                <span>{`"${i.descripcion}"`}</span>
+                <span className="etiqueta">{i.estado}</span>
+                <button className="boton">Tomar</button>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
