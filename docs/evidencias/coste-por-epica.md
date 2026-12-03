@@ -13,10 +13,10 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 |---|---|---|---|
 | E1 | 5 de 5 | 7,01 | 1,40 |
 | E2 | 6 de 6 | 7,50 | — |
-| E3 | 2 de 7 | 1,17 | — |
+| E3 | 3 de 7 | 2,79 | — |
 | E4 | 2 de 7 | 3,37 | — |
 | infra | — | 1,47 | — |
-| **Total** | | **20,52** | E1 e infra se midieron en otra máquina; E2 en esta (el contador de `budget.js report` se reinició varias veces; US-9 no es medible y no suma: E2 es cota inferior) |
+| **Total** | | **22,14** | E1 e infra se midieron en otra máquina; E2 en esta (el contador de `budget.js report` se reinició varias veces; US-9 no es medible y no suma: E2 es cota inferior) |
 
 ## Historias
 
@@ -43,6 +43,7 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 | E3 | US-19 Calcular el importe del préstamo al devolver | Ballenarcas | 2026-12-03 | 4,91 | 2,00 | n/d | 1/0/0 | #71 | historias (paso 1) de E3 y publicación aparte, ~0,74 $ (4,17 → 4,91); sin medir: el contador de `budget.js report` se reinició (4,91 → 2,00 $, 1 sesión), 2,00 $ es cota inferior; vuelta de spec = preguntas abiertas de CA6 resueltas en la puerta 2 (CA6 pasa a US-25); tests y código sin vueltas; ajuste mínimo de e2-us-7 por las columnas nuevas |
 | CR1 | US-14 Excluir de disponibilidad y de reserva los patinetes fuera de estación | Ballenarcas | 2026-12-03 | 12,35 | 13,28 | 0,93 | 1/0/0 | #84 | modifica US-1, US-6 y US-7 (un change, tres specs); vuelta de spec = pregunta abierta sobre CA3 y CA4 resuelta en la puerta 2 (opción a, regresión); un solo fichero de código |
 | E3 | US-20 Aplicar el bono vigente al inicio del préstamo | Ballenarcas | 2026-12-03 | 2,13 | 3,30 | 1,17 | 2/1/0 | #74 | vuelta de spec = pregunta abierta de `bonoAplicado` con BASICO en patinete resuelta en la puerta 2 (opción a) + spec devuelta por code-reviewer (cifra errónea 150 → 200 en CA6); vuelta de tests = revisión v1 'spec incorrecta' y v2 OK; código sin vueltas; el total de E3 solo suma US-20 (US-19 no es medible) |
+| E3 | US-21 Limitar el cobro al tope diario | Ballenarcas | 2026-12-03 | 4,06 | 5,68 | 1,62 | 2/1/0 | #86 | vuelta de spec = CA4 (UI) movido a US-25 y CA3 corregido en la puerta 2 + spec devuelta por code-reviewer (CA3 pasaba sin código; control positivo añadido); vuelta de tests = revisión v1 'spec incorrecta' y v2 OK; código sin vueltas; el total de E3 solo suma US-20 y US-21 (US-19 no es medible) |
 | E4 | Historias US-26 a US-32 (paso 1) | Ballenarcas | 2026-12-03 | 5,17 | 5,68 | 0,51 | 0/—/— | #75–#81 | story-creator, aprobación sin cambios y publicación de los 7 issues |
 | E4 | US-26 Reportar una incidencia sobre un vehículo | Ballenarcas | 2026-12-03 | 5,68 | 6,90 | 1,22 | 0/0/0 | #82 | solo API; sin vueltas (spec aprobada a la primera en la puerta 2); crea la tabla `incidencia` que comparten US-27 a US-32 |
 | E4 | US-27 Poner el vehículo en avería por una incidencia grave | Ballenarcas | 2026-12-03 | 7,57 | 9,21 | 1,64 | 0/0/0 | #85 | solo API; sin vueltas (spec aprobada a la primera en la puerta 2); modifica `reporte-incidencias` y `devolucion-vehiculo` (R10) |
