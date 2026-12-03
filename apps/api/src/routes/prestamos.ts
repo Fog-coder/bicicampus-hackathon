@@ -20,6 +20,7 @@ import {
   aplicarTope,
   bonoVigente,
   calcularImporte,
+  recargoDevolucionLibre,
   calcularRecargo,
   totalPagadoDia,
   type TipoBono,
@@ -334,7 +335,8 @@ export function prestamosRouter(db: Database.Database, now: Reloj) {
       { usuarioId: prestamo.usuario_id, vehiculoId: prestamo.vehiculo_id, inicio },
     );
     const importeCent = sinCargo ? 0 : importeTope;
-    const recargoCent = sinCargo ? 0 : calcularRecargo(excedido);
+    // Exceso (R4) y devolución libre (C5) se suman; ninguno cuenta para el tope.
+    const recargoCent = sinCargo ? 0 : calcularRecargo(excedido) + recargoDevolucionLibre(zonaId !== null);
 
     const devolver = db.transaction(() => {
       db.prepare(

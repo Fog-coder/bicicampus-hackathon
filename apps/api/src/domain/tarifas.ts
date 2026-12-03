@@ -55,6 +55,12 @@ export function aplicarTope(importeCent: number, pagadoHoyCent: number): number 
   return Math.min(importeCent, Math.max(0, TOPE_DIARIO_CENT - pagadoHoyCent));
 }
 
+// Recargo de devolución libre (C5), en céntimos. Va fuera de bono y de tope.
+export const RECARGO_LIBRE_CENT = 100;
+export function recargoDevolucionLibre(esLibre: boolean): number {
+  return esLibre ? RECARGO_LIBRE_CENT : 0;
+}
+
 // Recargo por exceso de uso (R4) en céntimos: 5,00 € si el préstamo queda excedido, 0 si no.
 export const RECARGO_EXCESO_CENT = 500;
 
