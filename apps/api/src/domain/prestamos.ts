@@ -57,3 +57,28 @@ export function generarCodigoPrestamo(
   }
   throw new Error('No se pudo generar un código de préstamo único');
 }
+
+export type CodigoErrorDevolucion = 'NO_ES_TITULAR' | 'ESTACION_NO_OPERATIVA' | 'ESTACION_LLENA';
+
+// Devuelve el primer fallo en orden R7, R8, R9, o null si la devolución cumple todas las reglas.
+export function validarDevolucion(i: {
+  usuarioId: string; // quien devuelve
+  titularId: string; // prestamo.usuarioId
+  estacion: { activa: boolean } | null; // null si no existe
+  docksLibres: number; // capacidad - presentes (E1 R2); ignorado si estacion es null
+}): CodigoErrorDevolucion | null {
+  // R7
+  if (i.usuarioId !== i.titularId) return 'NO_ES_TITULAR';
+  // R8
+  if (i.estacion === null || !i.estacion.activa) return 'ESTACION_NO_OPERATIVA';
+  // R9
+  if (i.docksLibres < 1) return 'ESTACION_LLENA';
+  return null;
+}
+
+const MS_POR_MINUTO = 60_000;
+
+// Minutos entre inicio y fin, redondeados hacia arriba.
+export function calcularMinutos(inicio: Date, fin: Date): number {
+  return Math.ceil((fin.getTime() - inicio.getTime()) / MS_POR_MINUTO);
+}

@@ -3,12 +3,26 @@ import { randomUUID } from 'node:crypto';
 import type Database from 'better-sqlite3';
 import { z } from 'zod';
 import type { Reloj } from '../app.js';
-import { generarCodigoPrestamo, validarDesbloqueo, type CodigoErrorDesbloqueo } from '../domain/prestamos.js';
+import {
+  calcularMinutos,
+  generarCodigoPrestamo,
+  validarDesbloqueo,
+  validarDevolucion,
+  type CodigoErrorDesbloqueo,
+  type CodigoErrorDevolucion,
+} from '../domain/prestamos.js';
 import { estaBloqueado } from '../domain/usuarios.js';
 import type { EstadoVehiculo, TipoVehiculo } from '../domain/estaciones.js';
 
 const schemaCabecera = z.object({ 'x-usuario-id': z.string().min(1) });
 const schemaParams = z.object({ id: z.string().min(1) });
+const schemaDevolver = z.object({ estacionId: z.string().min(1) });
+
+const MENSAJES_DEVOLUCION: Record<CodigoErrorDevolucion, string> = {
+  NO_ES_TITULAR: 'Solo el usuario que retiró el vehículo puede devolverlo',
+  ESTACION_NO_OPERATIVA: 'La estación de devolución no existe o no está operativa',
+  ESTACION_LLENA: 'La estación de devolución no tiene docks libres',
+};
 
 const MENSAJES: Record<CodigoErrorDesbloqueo, string> = {
   FUERA_DE_SERVICIO: 'El desbloqueo solo se puede hacer entre las 07:00 y las 22:00',
@@ -125,6 +139,88 @@ export function prestamosRouter(db: Database.Database, now: Reloj) {
       minutos: null,
       estado: 'EN_CURSO',
       excedido: false,
+    });
+  });
+
+  router.post('/prestamos/:id/devolver', (req, res) => {
+    const cabecera = schemaCabecera.safeParse(req.headers);
+    if (!cabecera.success) {
+      return res.status(422).json({ code: 'VALIDATION_ERROR', message: 'Falta la cabecera X-Usuario-Id' });
+    }
+    const params = schemaParams.safeParse(req.params);
+    if (!params.success) return res.status(422).json({ code: 'VALIDATION_ERROR', message: params.error.message });
+    const cuerpo = schemaDevolver.safeParse(req.body);
+    if (!cuerpo.success) return res.status(422).json({ code: 'VALIDATION_ERROR', message: cuerpo.error.message });
+
+    const usuarioId = cabecera.data['x-usuario-id'];
+    const prestamoId = params.data.id;
+    const estacionId = cuerpo.data.estacionId;
+
+    const prestamo = db
+      .prepare(
+        `SELECT id, codigo, vehiculo_id, usuario_id, estacion_origen_id, inicio, excedido
+         FROM prestamo WHERE id = ? AND estado = 'EN_CURSO'`,
+      )
+      .get(prestamoId) as
+      | {
+          id: string;
+          codigo: string;
+          vehiculo_id: string;
+          usuario_id: string;
+          estacion_origen_id: string;
+          inicio: string;
+          excedido: number;
+        }
+      | undefined;
+    if (!prestamo) return res.status(404).json({ code: 'NOT_FOUND', message: 'Préstamo no encontrado' });
+
+    const estacion = db.prepare('SELECT id, capacidad, activa FROM estacion WHERE id = ?').get(estacionId) as
+      | { id: string; capacidad: number; activa: number }
+      | undefined;
+    const presentes = (
+      db
+        .prepare(
+          `SELECT COUNT(*) AS n FROM vehiculo
+           WHERE estacion_id = ? AND estado IN ('DISPONIBLE','RESERVADO','AVERIADO')`,
+        )
+        .get(estacionId) as { n: number }
+    ).n;
+
+    const motivo = validarDevolucion({
+      usuarioId,
+      titularId: prestamo.usuario_id,
+      estacion: estacion ? { activa: estacion.activa === 1 } : null,
+      docksLibres: estacion ? estacion.capacidad - presentes : 0,
+    });
+    if (motivo) return res.status(409).json({ code: motivo, message: MENSAJES_DEVOLUCION[motivo] });
+
+    const instante = now();
+    const inicio = new Date(prestamo.inicio);
+    const minutos = calcularMinutos(inicio, instante);
+    const fin = instante.toISOString();
+    const devolver = db.transaction(() => {
+      db.prepare(
+        `UPDATE prestamo SET estado = 'FINALIZADO', fin = ?, estacion_destino_id = ?, minutos = ? WHERE id = ?`,
+      ).run(fin, estacionId, minutos, prestamoId);
+      db.prepare(`UPDATE vehiculo SET estado = 'DISPONIBLE', estacion_id = ? WHERE id = ?`).run(
+        estacionId,
+        prestamo.vehiculo_id,
+      );
+    });
+    devolver();
+
+    res.json({
+      id: prestamo.id,
+      codigo: prestamo.codigo,
+      vehiculoId: prestamo.vehiculo_id,
+      usuarioId: prestamo.usuario_id,
+      estacionOrigenId: prestamo.estacion_origen_id,
+      estacionDestinoId: estacionId,
+      inicio: prestamo.inicio,
+      fin,
+      minutos,
+      estado: 'FINALIZADO',
+      excedido: prestamo.excedido === 1,
     });
   });
 
