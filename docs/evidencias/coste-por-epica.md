@@ -13,10 +13,10 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 |---|---|---|---|
 | E1 | 5 de 5 | 7,01 | 1,40 |
 | E2 | 6 de 6 | 7,50 | — |
-| E3 | 4 de 7 | 4,16 | — |
+| E3 | 5 de 7 | 5,90 | — |
 | E4 | 4 de 7 | 7,06 | — |
 | infra | — | 1,47 | — |
-| **Total** | | **27,20** | E1 e infra se midieron en otra máquina; E2 en esta (el contador de `budget.js report` se reinició varias veces; US-9 no es medible y no suma: E2 es cota inferior) |
+| **Total** | | **28,94** | E1 e infra se midieron en otra máquina; E2 en esta (el contador de `budget.js report` se reinició varias veces; US-9 no es medible y no suma: E2 es cota inferior) |
 
 ## Historias
 
@@ -50,6 +50,7 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 | E3 | US-22 Aplicar el recargo por exceso de uso | Ballenarcas | 2026-12-03 | 6,12 | 7,49 | 1,37 | 1/0/0 | #89 | vuelta de spec = CA2 de la historia reescrito en la puerta 2 (opción A) por no distinguir la regla; tests y código sin vueltas; el total de E3 suma US-20, US-21 y US-22 (US-19 no es medible) |
 | CR1 | US-17 Recoger un vehículo y devolverlo a una estación | Ballenarcas | 2026-12-03 | 14,65 | 15,87 | 1,22 | 0/0/1 | #88 | spec nueva `recogida-vehiculo`; sin vueltas de spec (CA7 mantenido y preguntas abiertas resueltas en la puerta 2); código = orden del 404 antes del rol (v1 de código) |
 | E4 | US-27 Poner el vehículo en avería por una incidencia grave | Ballenarcas | 2026-12-03 | 7,57 | 9,21 | 1,64 | 0/0/0 | #85 | solo API; sin vueltas (spec aprobada a la primera en la puerta 2); modifica `reporte-incidencias` y `devolucion-vehiculo` (R10) |
+| E3 | US-23 Bloquear al usuario por excesos repetidos | Ballenarcas | 2026-12-03 | 7,63 | 9,37 | 1,74 | 1/0/0 | #96 | vuelta de spec = CA5 (UI) movido a US-25 y CA2 aceptado como regresión en la puerta 2; tests y código sin vueltas; el total de E3 suma US-20 a US-23 (US-19 no es medible) |
 | E4 | US-28 No cobrar el viaje si el titular reporta una avería grave | Ballenarcas | 2026-12-03 | 10,02 | 11,70 | 1,68 | 0/0/0 | #90 | solo API; sin vueltas (spec aprobada a la primera en la puerta 2); modifica `tarifa-prestamo` (R7); conflicto textual previsto con la rama `us-22-recargo-exceso` en `routes/prestamos.ts` |
 | CR1 | US-16 Cobrar el recargo de devolución libre | Ballenarcas | 2026-12-03 | 16,03 | 17,25 | 1,22 | 0/0/0 | #91 | aplazada en la puerta 1 y retomada a las 16:45; modifica `tarifa-prestamo`; preguntas abiertas (opción B, NULL) resueltas en la puerta 2; tras APPROVED hubo que corregir el formato del delta para archivar (no cuenta como vuelta) |
 | CR1 | **Total CR1** (US-12 a US-17, incluye historias y publicación) | Ballenarcas | 2026-12-03 | 8,48 | 17,25 | 8,77 | 4/1/1 | #67, #73, #84, #87, #88, #91 | vueltas de spec: US-12, US-13, US-14, US-15 (decisiones pedidas en la puerta 2); tests: US-12 (falso positivo); código: US-17 |
