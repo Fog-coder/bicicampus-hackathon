@@ -3,8 +3,9 @@ import { randomUUID } from 'node:crypto';
 import type Database from 'better-sqlite3';
 import { z } from 'zod';
 import type { Reloj } from '../app.js';
-import type { TipoVehiculo } from '../domain/estaciones.js';
+import type { EstadoVehiculo, TipoVehiculo } from '../domain/estaciones.js';
 import {
+  efectoIncidencia,
   gravedadDeTipo,
   validarReporte,
   type CodigoErrorReporte,
@@ -27,7 +28,7 @@ const MENSAJES: Record<CodigoErrorReporte, string> = {
   LIMITE_INCIDENCIAS: 'Has alcanzado el máximo de 5 incidencias por día',
 };
 
-type FilaVehiculo = { id: string; tipo: TipoVehiculo };
+type FilaVehiculo = { id: string; tipo: TipoVehiculo; estado: EstadoVehiculo };
 type FilaIncidencia = { vehiculo_id: string; tipo: TipoIncidencia; estado: EstadoIncidencia; creada_en: string };
 
 export function incidenciasRouter(db: Database.Database, now: Reloj) {
@@ -47,7 +48,9 @@ export function incidenciasRouter(db: Database.Database, now: Reloj) {
     const usuario = db.prepare('SELECT id FROM usuario WHERE id = ?').get(usuarioId);
     if (!usuario) return res.status(422).json({ code: 'VALIDATION_ERROR', message: 'Usuario desconocido' });
 
-    const vehiculo = db.prepare('SELECT id, tipo FROM vehiculo WHERE id = ?').get(vehiculoId) as FilaVehiculo | undefined;
+    const vehiculo = db.prepare('SELECT id, tipo, estado FROM vehiculo WHERE id = ?').get(vehiculoId) as
+      | FilaVehiculo
+      | undefined;
     if (!vehiculo) return res.status(404).json({ code: 'NOT_FOUND', message: 'Vehículo no encontrado' });
 
     const tipo = schemaTipo.safeParse(req.body);
@@ -85,10 +88,18 @@ export function incidenciasRouter(db: Database.Database, now: Reloj) {
     const id = randomUUID();
     const gravedad = gravedadDeTipo(tipo.data.tipo);
     const creadaEn = instante.toISOString();
-    db.prepare(
-      `INSERT INTO incidencia (id, vehiculo_id, usuario_id, tipo, gravedad, descripcion, estado, creada_en, resuelta_en)
-       VALUES (?, ?, ?, ?, ?, ?, 'ABIERTA', ?, NULL)`,
-    ).run(id, vehiculoId, usuarioId, tipo.data.tipo, gravedad, desc.data.descripcion, creadaEn);
+    const efecto = efectoIncidencia(gravedad, vehiculo.estado);
+    const reportar = db.transaction(() => {
+      db.prepare(
+        `INSERT INTO incidencia (id, vehiculo_id, usuario_id, tipo, gravedad, descripcion, estado, creada_en, resuelta_en)
+         VALUES (?, ?, ?, ?, ?, ?, 'ABIERTA', ?, NULL)`,
+      ).run(id, vehiculoId, usuarioId, tipo.data.tipo, gravedad, desc.data.descripcion, creadaEn);
+      db.prepare('UPDATE vehiculo SET estado = ? WHERE id = ?').run(efecto.estado, vehiculoId);
+      if (efecto.anulaReserva) {
+        db.prepare(`UPDATE reserva SET estado = 'CADUCADA' WHERE vehiculo_id = ? AND estado = 'ACTIVA'`).run(vehiculoId);
+      }
+    });
+    reportar();
 
     res.status(201).json({
       id,

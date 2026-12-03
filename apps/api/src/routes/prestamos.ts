@@ -17,6 +17,7 @@ import {
   type CodigoErrorDevolucionLibre,
 } from '../domain/prestamos.js';
 import { bonoVigente, calcularImporte, type TipoBono } from '../domain/tarifas.js';
+import { estadoAlDevolver, type EstadoIncidencia, type GravedadIncidencia } from '../domain/incidencias.js';
 import { estaBloqueado } from '../domain/usuarios.js';
 import type { EstadoVehiculo, TipoVehiculo } from '../domain/estaciones.js';
 
@@ -296,14 +297,18 @@ export function prestamosRouter(db: Database.Database, now: Reloj) {
     const importeCent = calcularImporte(vehiculoFila.tipo, minutos, bonoAplicado);
     const recargoCent = 0;
 
+    const incidenciasVehiculo = db
+      .prepare('SELECT gravedad, estado FROM incidencia WHERE vehiculo_id = ?')
+      .all(prestamo.vehiculo_id) as { gravedad: GravedadIncidencia; estado: EstadoIncidencia }[];
+
     const devolver = db.transaction(() => {
       db.prepare(
         `UPDATE prestamo SET estado = 'FINALIZADO', fin = ?, estacion_destino_id = ?, zona_destino_id = ?, minutos = ?, excedido = ?, importe_cent = ?, recargo_cent = ?, bono_aplicado = ? WHERE id = ?`,
       ).run(fin, estacionId, zonaId, minutos, excedido ? 1 : 0, importeCent, recargoCent, bonoAplicado, prestamoId);
       if (zonaId === null) {
         db.prepare(
-          `UPDATE vehiculo SET estado = 'DISPONIBLE', estacion_id = ?, zona_id = NULL, bateria = ? WHERE id = ?`,
-        ).run(estacionId, bateria, prestamo.vehiculo_id);
+          `UPDATE vehiculo SET estado = ?, estacion_id = ?, zona_id = NULL, bateria = ? WHERE id = ?`,
+        ).run(estadoAlDevolver(incidenciasVehiculo), estacionId, bateria, prestamo.vehiculo_id);
       } else {
         db.prepare(
           `UPDATE vehiculo SET estado = 'FUERA_DE_ESTACION', estacion_id = NULL, zona_id = ?, bateria = ? WHERE id = ?`,
