@@ -16,7 +16,13 @@ import {
   type CodigoErrorDevolucion,
   type CodigoErrorDevolucionLibre,
 } from '../domain/prestamos.js';
-import { bonoVigente, calcularImporte, type TipoBono } from '../domain/tarifas.js';
+import {
+  aplicarTope,
+  bonoVigente,
+  calcularImporte,
+  totalPagadoDia,
+  type TipoBono,
+} from '../domain/tarifas.js';
 import { estaBloqueado } from '../domain/usuarios.js';
 import type { EstadoVehiculo, TipoVehiculo } from '../domain/estaciones.js';
 
@@ -293,7 +299,13 @@ export function prestamosRouter(db: Database.Database, now: Reloj) {
       .prepare('SELECT tipo, desde, hasta FROM bono WHERE usuario_id = ?')
       .all(prestamo.usuario_id) as { tipo: TipoBono; desde: string; hasta: string }[];
     const bonoAplicado = bonoVigente(bonos, inicio);
-    const importeCent = calcularImporte(vehiculoFila.tipo, minutos, bonoAplicado);
+    const importeCalculado = calcularImporte(vehiculoFila.tipo, minutos, bonoAplicado);
+    const pagadosTitular = (
+      db
+        .prepare(`SELECT fin, importe_cent FROM prestamo WHERE usuario_id = ? AND estado = 'FINALIZADO'`)
+        .all(prestamo.usuario_id) as { fin: string; importe_cent: number | null }[]
+    ).map((f) => ({ fin: new Date(f.fin), importeCent: f.importe_cent }));
+    const importeCent = aplicarTope(importeCalculado, totalPagadoDia(pagadosTitular, instante));
     const recargoCent = 0;
 
     const devolver = db.transaction(() => {
