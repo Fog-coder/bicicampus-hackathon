@@ -1,0 +1,44 @@
+# Decisiones
+
+Formato: `- AAAA-MM-DD · <decisión> — <motivo> (<enlace>)`
+
+## Arquitectura
+
+- 2026-12-02 · La base técnica (monorepo, `createApp`, errores, tests de humo) se hace como change de OpenSpec `bootstrap-monorepo`, sin `/ciclo` — no sale de ninguna historia (`openspec/changes/archive/2026-12-02-bootstrap-monorepo/`)
+- 2026-12-02 · La app se crea con `createApp(db, now)`: base y reloj inyectados; los tests usan `openDb(':memory:')`, `seed(db)` y un reloj fijo — las épicas fijan la hora y el estado semilla en sus escenarios (PR #23)
+- 2026-12-02 · Cada historia monta su router en `createApp` con `app.use('/api', xRouter(db, now))`; la hora sale siempre de `now()` — así los tests controlan el tiempo (skill `implement-api`)
+- 2026-12-02 · Datos semilla en `seed(db)`, idempotente (`INSERT OR IGNORE`); tablas con `CREATE TABLE IF NOT EXISTS`, sin migraciones — proyecto de 3 días con datos de demo (`openspec/specs/api-base/`)
+- 2026-12-02 · Validación de entrada sin código definido en la épica → 422 `VALIDATION_ERROR` — si la épica fija otro, manda la épica (design de `bootstrap-monorepo`)
+
+## Proceso SDD
+
+- 2026-12-02 · Specs en OpenSpec, un change por historia (`openspec/changes/us-<n>-<slug>/`), archivado en la rama de la historia antes de abrir la PR — así `openspec/specs/` se actualiza al fusionar (skill `open-pr`)
+- 2026-12-02 · code-reviewer revisa los tests contra la spec antes de que exista código — evita tests y código mal de la misma forma con todo en verde (`docs/evidencias/sistema-agentes.md`)
+- 2026-12-02 · Los hallazgos de revisión viajan como fichero en `docs/trabajo/revisiones/` — no cargan el contexto del orquestador y dejan las vueltas contadas
+- 2026-12-02 · Un CR lo lanza una sola persona con `/ciclo CRn`; las specs que modifican una historia las aprueba quien la hizo — una medición de coste y una sección de evidencia por CR
+
+- 2026-12-02 · La UI se testea con Vitest + `@testing-library/react` en `apps/web/src/test/` y no con Playwright dentro de `/ciclo` — el CI es inmutable (`npm ci`, `build`, `test`) y Playwright exigiría navegadores y workflow nuevo; jsdom con `fetch` mockeado es determinista, rápido y sin coste extra de presupuesto (skills `write-tests` e `implement-web`)
+
+## Contrato de la API (E1)
+
+- 2026-12-02 · `GET /api/estaciones/:id` responde 404 sin cuerpo para una estación inactiva o inexistente — la épica solo pide 404; el test contrasta con una estación activa por la misma ruta (PR #31)
+- 2026-12-02 · Parámetros de búsqueda inválidos → 422 `VALIDATION_ERROR` — E1 no define código (PR #33)
+- 2026-12-02 · R6 (`reservable`, marca "batería baja") se añade en US-4 con `modify-spec` sobre `busqueda-vehiculos`; los tests de vehículos comparan con `toMatchObject` para que añadir campos no los rompa (PR #33)
+- 2026-12-02 · Si un escenario necesita datos que la semilla no tiene, el test inserta filas extra descritas en el design (p. ej. B-901 en la estación inactiva ST-09) — sin ellas el test pasaría sin código (PR #33)
+- 2026-12-02 · Vehículo con batería < 20: `reservable = false`, `marca = "batería baja"`; bicis `reservable = true`, `marca = null`. `reservable` es literal de E1 R6, `marca` es nuestra — puerta 2 de US-4
+- 2026-12-02 · `reservable` solo depende de la batería; E2 lo ampliará con el estado (AVERIADO, RESERVADO, EN_USO) con `modify-spec` — R6 solo habla de batería (puerta 2 de US-4)
+- 2026-12-02 · La ficha de estación no muestra `reservable` ni `marca` en E1 — ningún CA de US-4 lo pide (puerta 2 de US-4)
+
+## Modelos
+
+- 2026-12-02 · code-reviewer pasa de Sonnet a Haiku — ahorro de presupuesto; la revisión es acotada y la spec y los tests ya están aprobados o revisados (PR de `fix/publicar-historias`)
+
+## Git
+
+- 2026-12-02 · Cada épica se trabaja en su rama (`e1-estaciones-flota`): las PR de historia van contra ella y la épica entera pasa a `develop`/`main` al terminar — `/ciclo` la usa como rama base si existe
+
+- 2026-12-02 · Rama `develop` como base temporal mientras GitHub Actions no funciona; `/ciclo` y `open-pr` la usan si existe — hay que pasarla a `main` con CI en cuanto vuelva y borrarla
+- 2026-12-02 · US-5 (Puerta 1): los filtros de la pantalla alimentan una lista aparte «Vehículos» (`GET /api/vehiculos` con los filtros) bajo la lista de estaciones, sin filtros al abrir; no afectan a las filas de estaciones — el wireframe no lo definía y no hay endpoint nuevo
+- 2026-12-02 · US-5 (Puerta 1): «Batería ≥» vacío por defecto; el 20 del wireframe es solo un ejemplo — con 20 por defecto «Tipo = Todos» ocultaría las bicis (R5)
+- 2026-12-02 · US-5 (Puerta 2): añadido CA10 — si `GET /api/estaciones` falla (red o no 200) se muestra `<p role="alert">No se pudieron cargar las estaciones</p>` y la pantalla no se rompe; motivo: `App.test.tsx` monta `<App />` sin simular `fetch` y un rechazo no capturado hace fallar `npm test`
+- 2026-12-02 · US-5 (Puerta 2): los fallos de `GET /api/vehiculos` y `GET /api/estaciones/:id` se capturan en silencio (sin mensaje ni CA), por el mismo motivo: en Node el `fetch` con ruta relativa rechaza en cada llamada y la carga inicial de vehículos haría fallar `npm test`

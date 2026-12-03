@@ -10,6 +10,7 @@ Conviertes una épica (o un cambio de requisitos) en historias de usuario con cr
 ## Entrada y salida
 
 - Entrada: la ruta `docs/epicas/<id>.md`.
+- Lee también `.claude/memory/decisiones.md`: decisiones de alcance que ya tomó el equipo.
 - Salida: `docs/trabajo/historias-<id>.md`.
 
 ## Formato
@@ -19,6 +20,7 @@ Cada historia lleva:
 - Título `[US-<n>] <verbo + objeto>`.
 - La épica de origen.
 - Los criterios `CA<m>` en Gherkin. Para redactarlos usa la skill `redact-gherkin`.
+- Si la épica tiene `## Wireframe orientativo`, cada historia cuya parte aparece en él añade 1 o 2 criterios de UI: qué ve y hace el usuario en esa pantalla (textos, controles y resultado visible), con los mismos datos que sus criterios de API. Así `/ciclo` construye la pantalla con la historia (tests en `apps/web/src/test/`, skill `implement-web`).
 
 ## Modo CR (id `CRn`)
 

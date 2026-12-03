@@ -18,7 +18,7 @@ Repo del equipo para el **NTT DATA x UPV Agentic Engineering Hackathon** (1–3 
 | Cambios de requisitos | `CR1.md` (día 2, 17:45) y `CR2.md` (18:15) en la wiki, ver `.claude/hints/epicas.md` | Guardar íntegros en `docs/epicas/` y abrir un **change nuevo** de OpenSpec. No parchear código. |
 | Comportamiento esperado | `openspec/specs/` | La spec manda: si spec y código difieren, se corrige la spec y después el código. |
 | Historias de usuario | GitHub Issues, label `historia`, título `[US-<n>] <verbo + objeto>` | Cuerpo: `Parte de la épica <ID>`, ruta de la épica y criterios en Gherkin. |
-| Decisiones y glosario | `.claude/memory/` o `docs/decisiones.md` | Versionado. |
+| Decisiones, glosario técnico y lecciones | `.claude/memory/` (ver su README) | Versionado. Una línea por entrada, solo añadir. |
 | Evidencias para el jurado | `docs/evidencias/` | Las cifras del pitch deben coincidir con las del repo. |
 
 Contexto de dominio (roles, usuarios semilla, glosario y requisitos no funcionales): `docs/epicas/E0.md`. Datos de estaciones y flota: `docs/epicas/E1.md`. Orden de construcción: **E1 → E2 → E3 → E4** (E5 es *stretch*).

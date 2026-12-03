@@ -1,0 +1,7 @@
+VEREDICTO: WRONG OR AMBIGUOUS SPEC
+Historia: US-2 · Spec: openspec/changes/us-2-ficha-estacion/specs/ficha-estacion/spec.md · Vuelta: 1
+## Hallazgos
+- CA3 · openspec/changes/us-2-ficha-estacion/specs/ficha-estacion/spec.md:31 y :38 · El THEN "la respuesta es 404" no distingue "estación inactiva" de "ruta inexistente": sin código, Express ya responde 404 y el test pasa (ejecutado: CA3 passed, CA1 y CA2 failed). El texto de :25 y la pregunta abierta 2 dejan el cuerpo y el código sin especificar. → El CA3 necesita un THEN que separe ambos casos (un código o cuerpo de error concreto, o una condición que solo se cumpla con la regla de `activa = false`). Hasta entonces, ningún test fiel al CA3 tal como está escrito puede fallar sin código.
+- Requisito sin escenario · openspec/changes/us-2-ficha-estacion/specs/ficha-estacion/spec.md:15 · El Requirement "Vehículos de la ficha" fija la forma de cada vehículo (`id`, `tipo`, `estacionId`, `estado`, `bateria` con `null` en bicis) y el Requirement de ficha fija `nombre`, `capacidad`, `semaforo`, pero ningún CA lo cubre. → Añadir un CA (o declarar que la forma queda fuera de US-2) antes de aprobar la spec.
+
+Nota: los tests de CA1 (`apps/api/test/e1-us-2.test.ts:16-25`) y CA2 (`:27-34`) reflejan fielmente sus THEN y fallan sin código. Alcance limpio: `git status` solo muestra `apps/api/test/e1-us-2.test.ts` y `openspec/changes/us-2-ficha-estacion/`; contra `e1-estaciones-flota` no hay diferencias en HEAD.

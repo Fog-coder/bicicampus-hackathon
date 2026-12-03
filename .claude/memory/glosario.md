@@ -1,0 +1,15 @@
+# Glosario técnico
+
+El glosario del dominio está en `docs/epicas/E0.md`. Aquí solo va cómo se llama cada concepto en el código, para que todas las historias usen los mismos nombres.
+
+| Concepto (E0) | Tabla | Endpoint(s) | Capacidad OpenSpec | Desde |
+|---|---|---|---|---|
+| Salud de la API | — | `GET /api/health` | `api-base` | bootstrap-monorepo |
+| Error de negocio | — | 409/422 `{ code, message }` | `api-base` | bootstrap-monorepo |
+| Estación, dock, disponibilidad | `estacion`, `vehiculo` | `GET /api/estaciones` | `estaciones-disponibilidad` | US-1 (#24) |
+| Cálculo de disponibilidad y semáforo | — | función pura `calcularDisponibilidad` (`domain/estaciones.ts`) | `estaciones-disponibilidad` | US-1 (#24) |
+| Ficha de estación con sus vehículos | `estacion`, `vehiculo` | `GET /api/estaciones/:id` (404 si inactiva o no existe) | `ficha-estacion` | US-2 (#25) |
+| Búsqueda de vehículos con filtros | `vehiculo` | `GET /api/vehiculos?tipo&estacionId&soloDisponibles&bateriaMin`; función pura `filtrarVehiculos` (`domain/vehiculos.ts`) | `busqueda-vehiculos` | US-3 (#26) |
+| Vehículo en las respuestas | — | `{ id, tipo, estacionId, estado, bateria }`, `bateria = null` en bicis | `ficha-estacion`, `busqueda-vehiculos` | US-2, US-3 |
+| Batería baja y reservabilidad | — | `reservable` y `marca` en `GET /api/vehiculos`; función pura `evaluarBateria` y `UMBRAL_BATERIA_BAJA = 20` (`domain/vehiculos.ts`) | `busqueda-vehiculos` | US-4 (#27) |
+| Pantalla de estaciones y vehículos | — | Vista única `<App />` (`apps/web/src/App.tsx`) sobre `GET /api/estaciones`, `/api/estaciones/:id` y `/api/vehiculos`; sin endpoints nuevos | `pantalla-estaciones` | US-5 (#38) |
