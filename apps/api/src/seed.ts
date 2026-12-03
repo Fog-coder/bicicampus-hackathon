@@ -17,13 +17,23 @@ const ESTACIONES: [id: string, nombre: string, capacidad: number, bicis: number,
 ];
 // Batería de P-001…P-016: 100 − 4 × (n − 1); P-017…P-020 tienen valores fijos.
 const BATERIA_FIJA = [20, 19, 10, 5];
+// Usuarios de demo (E0).
+const USUARIOS: [id: string, nombre: string, rol: 'USUARIO' | 'OPERARIO' | 'GESTOR'][] = [
+  ['u1', 'Laia Ferrer', 'USUARIO'],
+  ['u2', 'Marc Soler', 'USUARIO'],
+  ['u3', 'Nerea Climent', 'USUARIO'],
+  ['u4', 'Pau Gisbert', 'OPERARIO'],
+  ['u5', 'Joan Martí', 'GESTOR'],
+];
 
 export function seed(db: Database.Database) {
   const insEstacion = db.prepare('INSERT OR IGNORE INTO estacion (id, nombre, capacidad, activa) VALUES (?, ?, ?, ?)');
   const insVehiculo = db.prepare(
     'INSERT OR IGNORE INTO vehiculo (id, tipo, estacion_id, estado, bateria) VALUES (?, ?, ?, ?, ?)',
   );
+  const insUsuario = db.prepare('INSERT OR IGNORE INTO usuario (id, nombre, rol) VALUES (?, ?, ?)');
   const cargar = db.transaction(() => {
+    for (const [id, nombre, rol] of USUARIOS) insUsuario.run(id, nombre, rol);
     let nBici = 0;
     let nPatinete = 0;
     for (const [id, nombre, capacidad, bicis, patinetes, activa] of ESTACIONES) {

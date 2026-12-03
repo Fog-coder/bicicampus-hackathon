@@ -3,6 +3,8 @@ import type Database from 'better-sqlite3';
 import { errorHandler } from './errors.js';
 import { estacionesRouter } from './routes/estaciones.js';
 import { vehiculosRouter } from './routes/vehiculos.js';
+import { reservasRouter } from './routes/reservas.js';
+import { prestamosRouter } from './routes/prestamos.js';
 
 export type Reloj = () => Date;
 
@@ -17,7 +19,8 @@ export function createApp(db: Database.Database, now: Reloj = () => new Date()) 
   });
   app.use('/api', estacionesRouter(db));
   app.use('/api', vehiculosRouter(db));
-  void now; // shortcut: ninguna ruta usa aún el reloj; quitar con la primera historia que lo use
+  app.use('/api', reservasRouter(db, now));
+  app.use('/api', prestamosRouter(db, now));
   app.use(errorHandler);
   return app;
 }

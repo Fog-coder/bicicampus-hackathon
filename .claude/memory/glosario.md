@@ -13,3 +13,7 @@ El glosario del dominio está en `docs/epicas/E0.md`. Aquí solo va cómo se lla
 | Vehículo en las respuestas | — | `{ id, tipo, estacionId, estado, bateria }`, `bateria = null` en bicis | `ficha-estacion`, `busqueda-vehiculos` | US-2, US-3 |
 | Batería baja y reservabilidad | — | `reservable` y `marca` en `GET /api/vehiculos`; función pura `evaluarBateria` y `UMBRAL_BATERIA_BAJA = 20` (`domain/vehiculos.ts`) | `busqueda-vehiculos` | US-4 (#27) |
 | Pantalla de estaciones y vehículos | — | Vista única `<App />` (`apps/web/src/App.tsx`) sobre `GET /api/estaciones`, `/api/estaciones/:id` y `/api/vehiculos`; sin endpoints nuevos | `pantalla-estaciones` | US-5 (#38) |
+| Reserva de vehículo | `reserva` | `POST /api/vehiculos/:id/reservar` (cabecera `X-Usuario-Id`); funciones puras `dentroDeHorario`, `calcularExpiracion`, `validarReserva` (`domain/reservas.ts`) | `reserva-vehiculo` | US-6 (#43) |
+| Usuarios de demo y bloqueo | `usuario` | u1–u5 en `seed(db)`; función pura `estaBloqueado(excesos, now)` (`domain/usuarios.ts`) | `reserva-vehiculo` | US-6 (#43) |
+| Préstamo | `prestamo` | Tabla creada en US-6 (la usan US-7 a US-10); `estado` `EN_CURSO`/`FINALIZADO`, `excedido` 0/1 | `reserva-vehiculo` | US-6 (#43) |
+| Desbloqueo de vehículo | `prestamo` | `POST /api/vehiculos/:id/desbloquear` (cabecera `X-Usuario-Id`, 201 con el préstamo `EN_CURSO`); funciones puras `validarDesbloqueo` y `generarCodigoPrestamo` (`domain/prestamos.ts`) | `desbloqueo-vehiculo` | US-7 (#44) |
