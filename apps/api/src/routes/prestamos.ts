@@ -144,6 +144,53 @@ export function prestamosRouter(db: Database.Database, now: Reloj) {
     });
   });
 
+  // Solo lee: el préstamo EN_CURSO del usuario de la cabecera, o null.
+  router.get('/prestamos/en-curso', (req, res) => {
+    const cabecera = schemaCabecera.safeParse(req.headers);
+    if (!cabecera.success) {
+      return res.status(422).json({ code: 'VALIDATION_ERROR', message: 'Falta la cabecera X-Usuario-Id' });
+    }
+    const usuarioId = cabecera.data['x-usuario-id'];
+
+    const usuario = db.prepare('SELECT id FROM usuario WHERE id = ?').get(usuarioId);
+    if (!usuario) return res.status(422).json({ code: 'VALIDATION_ERROR', message: 'Usuario desconocido' });
+
+    const fila = db
+      .prepare(
+        `SELECT id, codigo, vehiculo_id, usuario_id, estacion_origen_id, inicio, excedido
+         FROM prestamo WHERE usuario_id = ? AND estado = 'EN_CURSO'
+         ORDER BY inicio DESC LIMIT 1`,
+      )
+      .get(usuarioId) as
+      | {
+          id: string;
+          codigo: string;
+          vehiculo_id: string;
+          usuario_id: string;
+          estacion_origen_id: string;
+          inicio: string;
+          excedido: number;
+        }
+      | undefined;
+
+    if (!fila) return res.json({ prestamo: null });
+    res.json({
+      prestamo: {
+        id: fila.id,
+        codigo: fila.codigo,
+        vehiculoId: fila.vehiculo_id,
+        usuarioId: fila.usuario_id,
+        estacionOrigenId: fila.estacion_origen_id,
+        estacionDestinoId: null,
+        inicio: fila.inicio,
+        fin: null,
+        minutos: null,
+        estado: 'EN_CURSO',
+        excedido: fila.excedido === 1,
+      },
+    });
+  });
+
   router.post('/prestamos/:id/devolver', (req, res) => {
     const cabecera = schemaCabecera.safeParse(req.headers);
     if (!cabecera.success) {

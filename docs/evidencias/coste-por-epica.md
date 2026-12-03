@@ -12,9 +12,9 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 | Épica | Historias | Coste $ | $ por historia |
 |---|---|---|---|
 | E1 | 5 de 5 | 7,01 | 1,40 |
-| E2 | 3 de 6 | 4,36 | — |
+| E2 | 6 de 6 | 7,50 | — |
 | infra | — | 1,47 | — |
-| **Total** | | **12,84** | E1 e infra se midieron en otra máquina; E2 en esta (`budget.js report` = 5,51 $ a 2026-12-03) |
+| **Total** | | **15,98** | E1 e infra se midieron en otra máquina; E2 en esta (el contador de `budget.js report` se reinició varias veces; US-9 no es medible y no suma: E2 es cota inferior) |
 
 ## Historias
 
@@ -35,3 +35,4 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 | E2 | US-8 Caducar reservas con el proceso de mantenimiento | jorge | 2026-12-03 | 0,67 | 0,90 | 0,23 | 0/0/0 | #52 | aprox.: el contador de `budget.js report` se reinició (antes 5,51 $, ahora 0,67 $ al empezar); sin vueltas; el revisor no pudo ejecutar tests por `node_modules` incompleto (Node 24, `npm ci --ignore-scripts`) y lo confirma el CI |
 | E2 | US-9 Devolver un vehículo en una estación | jorge | 2026-12-03 | 1,00 | 0,77 | n/d | 0/0/0 | #54 | sin vueltas; el contador de `budget.js report` se reinició durante la historia (1,00 → 0,77 $, 1 sesión), así que el coste no es medible; 0,77 $ es cota inferior |
 | E2 | US-10 Descontar batería y marcar exceso al devolver | jorge | 2026-12-03 | 0,87 | 1,79 | 0,92 | 0/0/0 | #55 | sin vueltas; corrección de redacción del GIVEN de CA7 tras la revisión de tests (no cuenta como vuelta); code-reviewer no pudo abrir la PR hasta corregirla |
+| E2 | US-11 Reservar, desbloquear y devolver desde la pantalla | jorge | 2026-12-03 | 1,85 | 4,07 | 2,22 | 2/1/0 | #56 | API y UI; vueltas de spec = pregunta abierta de CA5 resuelta en la puerta 2 (opción a, endpoint nuevo) + spec devuelta por code-reviewer (título de la ficha para bicis); tests = error de tipos del build en el test web, arreglado sin revisión v3; code-reviewer no ejecutó `vite build` |
