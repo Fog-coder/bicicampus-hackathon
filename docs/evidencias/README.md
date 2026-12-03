@@ -3,10 +3,10 @@
 Rellenad estos ficheros (vuestro agente de entrega puede hacerlo). Ver `.claude/hints/como-se-evalua.md`.
 
 - [x] `sistema-agentes.md`: mapa de agentes, modelo de cada uno, entradas y salidas, puertas humanas
-- [ ] `trazabilidad.md`: un ejemplo completo épica → historia → criterio de aceptación → spec → test → commit
+- [x] `trazabilidad.md`: un ejemplo completo épica → historia → criterio de aceptación → spec → test → commit
 - [ ] `cambios-requisitos.md`: CR1 y CR2, cómo entraron y cuánto costaron
-- [ ] `coste.md`: `node .claude/hooks/budget.js report` de cada miembro y una reflexión
-- [ ] `lecciones.md`: qué cambiaríais
+- [x] `coste.md` (falta el resto del equipo): `node .claude/hooks/budget.js report` de cada miembro y una reflexión
+- [x] `lecciones.md` (borrador): qué cambiaríais
 
 ## Plantilla `sistema-agentes.md`
 
