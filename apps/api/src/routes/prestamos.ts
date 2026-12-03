@@ -20,6 +20,7 @@ import {
   aplicarTope,
   bonoVigente,
   calcularImporte,
+  recargoDevolucionLibre,
   totalPagadoDia,
   type TipoBono,
 } from '../domain/tarifas.js';
@@ -307,7 +308,7 @@ export function prestamosRouter(db: Database.Database, now: Reloj) {
         .all(prestamo.usuario_id) as { fin: string; importe_cent: number | null }[]
     ).map((f) => ({ fin: new Date(f.fin), importeCent: f.importe_cent }));
     const importeCent = aplicarTope(importeCalculado, totalPagadoDia(pagadosTitular, instante));
-    const recargoCent = 0;
+    const recargoCent = recargoDevolucionLibre(zonaId !== null);
 
     const incidenciasVehiculo = db
       .prepare('SELECT gravedad, estado FROM incidencia WHERE vehiculo_id = ?')
