@@ -8,7 +8,7 @@
 
 **Goals:** `recargoCent = 100` en devolución libre exitosa; recargo fuera de bono y de tope.
 
-**Non-Goals:** recargo por exceso (US-22), `totalCent` (ver pregunta abierta), UI (US-25), errores o columnas nuevos.
+**Non-Goals:** recargo por exceso (US-22), `totalCent`, UI (US-25), errores o columnas nuevos.
 
 ## Decisions
 
@@ -16,7 +16,8 @@
 - **Orden de validación y cálculo (explícito):** zod y existencia (como hoy) → validaciones de `devolucion-vehiculo` sin cambios (`NO_ES_TITULAR` → `DEVOLUCION_LIBRE_NO_PERMITIDA` → `ZONA_PROHIBIDA` → `DEVOLUCION_LIBRE_BLOQUEADA` / en estación `ESTACION_NO_OPERATIVA` → `ESTACION_LLENA`) → `minutos` → bono → `importeCent = aplicarTope(calcularImporte(...), totalPagadoDia(...))` → `recargoCent = recargoDevolucionLibre(zonaId !== null)` → transacción de `UPDATE`. El recargo no entra en `calcularImporte` ni en `totalPagadoDia`; `totalPagadoDia` ya suma solo `importe_cent`.
 - **Qué ya se cumple hoy (lección US-13/US-19):** `importeCent` de CA1-CA4 ya sale bien con el código actual (tarifa, bono y tope en main). Lo único rojo es `recargoCent = 100` en CA1, CA2, CA3 y el control de CA4/CA5. CA4 (recargo 0 en estación) y la primera mitad de CA5 (409 `ZONA_PROHIBIDA`, fila EN_CURSO) pasan sin código: por eso cada uno lleva un control en el mismo escenario que falla en rojo (devolución libre de u5 / segunda petición a Z-01 con `recargoCent = 100`). CA3 y CA2 de importes también pasan hoy; lo que los hace rojos es el `recargoCent = 100`.
 - **Interacción con US-22 (recargo por exceso, #63, no está en main ni hay change abierto):** CR1 C5 dice `recargoCent += 100` y E3 R4 `+500`; E3 dice "0 o 500" pero CR1 manda: con ambos, `recargoCent = 500 + 100`. US-22 debe sumar su término a la misma expresión (`recargoCent = recargoExceso + recargoDevolucionLibre(...)`); esta historia no lo implementa ni lo verifica. Ningún escenario de US-16 usa `excedido = true` (los viajes son de 10 min). El recargo sigue fuera del tope y del bono en ambas.
-- **Recargo de fila rechazada:** no se escribe nada; la fila queda con `recargo_cent` NULL (el issue dice "0": NULL = sin cobrar, como `importe_cent` en EN_CURSO; ver glosario).
+- **Recargo de fila rechazada:** no se escribe nada; la fila queda con `recargo_cent` NULL (el issue dice "0": NULL = sin cobrar, como `importe_cent` en EN_CURSO; ver glosario). Resuelto por la persona en la Puerta 2 (opción B): fila rechazada con `recargo_cent` NULL, sin cambiar esquema.
+- **`totalCent` (resuelto en la Puerta 2, opción B):** la respuesta de devolver NO añade `totalCent` en US-16; lo añade US-22 (CA1). US-16 comprueba solo `importeCent` y `recargoCent`.
 
 ## Interfaz y datos de prueba
 
@@ -55,7 +56,3 @@ Cifras a mano: patinete 10 min = 50 + 10 x 15 = 200; `PLUS` = 100; CA3: 600 - 50
 
 No hay cambio de esquema ni de `seed(db)`. Los tests de devolución libre existentes (`cr1-us-13`) no comprueban `recargoCent` (solo estado, minutos y vehículo), así que no se rompen; los de `e3-us-19/20/21` devuelven en estación (recargo 0, sin cambios). Si algún test existente hace `toEqual` sobre el Prestamo de una devolución en zona con `recargoCent: 0`, habrá que actualizarlo a 100: revisarlo al implementar.
 
-## Preguntas abiertas
-
-1. `totalCent`: el issue dice "total 300", pero la respuesta no tiene `totalCent` (E3 lo define como `importeCent + recargoCent`; US-22 CA1 lo exige). Opciones: (A) US-16 añade `totalCent` a la respuesta de devolver y suma un `THEN` a CA1/CA2; (B) lo añade US-22 y US-16 comprueba solo `importeCent` y `recargoCent` (estado actual de la spec). Recomendado: B.
-2. Recargo de la fila rechazada: `recargo_cent` NULL (spec) o 0 (texto del issue). Recomendado: NULL, sin cambiar esquema.
