@@ -37,7 +37,15 @@ const ZONAS: [id: string, nombre: string, tipo: 'LIBRE' | 'PROHIBIDA'][] = [
   ['Z-03', 'Aparcamiento ETSID', 'LIBRE'],
 ];
 
+// Incidencia semilla de E4 (US-26): dato de CA10 y de US-29 a US-32.
+const INCIDENCIAS: [id: string, vehiculoId: string, usuarioId: string, tipo: string, gravedad: string, descripcion: string, estado: string, creadaEn: string][] = [
+  ['INC-01', 'B-060', 'u2', 'FRENOS', 'GRAVE', 'Freno trasero sin respuesta', 'ABIERTA', '2026-11-29T09:00:00.000Z'],
+];
+
 export function seed(db: Database.Database) {
+  const insIncidencia = db.prepare(
+    'INSERT OR IGNORE INTO incidencia (id, vehiculo_id, usuario_id, tipo, gravedad, descripcion, estado, creada_en, resuelta_en) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL)',
+  );
   const insEstacion = db.prepare('INSERT OR IGNORE INTO estacion (id, nombre, capacidad, activa) VALUES (?, ?, ?, ?)');
   const insVehiculo = db.prepare(
     'INSERT OR IGNORE INTO vehiculo (id, tipo, estacion_id, estado, bateria) VALUES (?, ?, ?, ?, ?)',
@@ -66,6 +74,10 @@ export function seed(db: Database.Database) {
         const bateria = nPatinete <= 16 ? 100 - 4 * (nPatinete - 1) : BATERIA_FIJA[nPatinete - 17];
         insVehiculo.run(pid, 'PATINETE', id, 'DISPONIBLE', bateria);
       }
+    }
+    // Después de los vehículos y usuarios: claves foráneas.
+    for (const [id, vehiculoId, usuarioId, tipo, gravedad, descripcion, estado, creadaEn] of INCIDENCIAS) {
+      insIncidencia.run(id, vehiculoId, usuarioId, tipo, gravedad, descripcion, estado, creadaEn);
     }
   });
   cargar();
