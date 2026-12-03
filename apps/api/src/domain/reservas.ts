@@ -33,6 +33,16 @@ export function calcularExpiracion(creadaEn: Date): Date {
   return new Date(creadaEn.getTime() + DURACION_RESERVA_MIN * 60_000);
 }
 
+// Ids de las reservas ACTIVA con now >= expiraEn, en el orden recibido.
+export function reservasACaducar(
+  reservas: { id: string; estado: 'ACTIVA' | 'CONSUMIDA' | 'CADUCADA'; expiraEn: Date }[],
+  now: Date,
+): string[] {
+  return reservas
+    .filter((r) => r.estado === 'ACTIVA' && now.getTime() >= r.expiraEn.getTime())
+    .map((r) => r.id);
+}
+
 // Devuelve el primer fallo en orden R1..R5, o null si la reserva cumple todas las reglas.
 export function validarReserva(i: {
   now: Date;
