@@ -13,7 +13,7 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 |---|---|---|---|
 | E1 | 5 de 5 | 7,01 | 1,40 |
 | E2 | 6 de 6 | 7,50 | — |
-| E3 | 1 de 7 | n/d | — |
+| E3 | 2 de 7 | 1,17 | — |
 | infra | — | 1,47 | — |
 | **Total** | | **15,98** | E1 e infra se midieron en otra máquina; E2 en esta (el contador de `budget.js report` se reinició varias veces; US-9 no es medible y no suma: E2 es cota inferior) |
 
@@ -39,3 +39,4 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 | E2 | US-11 Reservar, desbloquear y devolver desde la pantalla | jorge | 2026-12-03 | 1,85 | 4,07 | 2,22 | 2/1/0 | #56 | API y UI; vueltas de spec = pregunta abierta de CA5 resuelta en la puerta 2 (opción a, endpoint nuevo) + spec devuelta por code-reviewer (título de la ficha para bicis); tests = error de tipos del build en el test web, arreglado sin revisión v3; code-reviewer no ejecutó `vite build` |
 | CR1 | US-12 Crear zonas | Ballenarcas | 2026-12-03 | 8,97 | 10,02 | 1,05 | 1/1/0 | #67 | historias (paso 1) de CR1 y publicación aparte, ~0,49 $ (8,48 → 8,97); vuelta de spec = cambio de id `Z-<NN>`/`Z-04` pedido en la puerta 2; vuelta de tests = falso positivo por `.claude/launch.json` (ver lecciones) |
 | E3 | US-19 Calcular el importe del préstamo al devolver | Ballenarcas | 2026-12-03 | 4,91 | 2,00 | n/d | 1/0/0 | #71 | historias (paso 1) de E3 y publicación aparte, ~0,74 $ (4,17 → 4,91); sin medir: el contador de `budget.js report` se reinició (4,91 → 2,00 $, 1 sesión), 2,00 $ es cota inferior; vuelta de spec = preguntas abiertas de CA6 resueltas en la puerta 2 (CA6 pasa a US-25); tests y código sin vueltas; ajuste mínimo de e2-us-7 por las columnas nuevas |
+| E3 | US-20 Aplicar el bono vigente al inicio del préstamo | Ballenarcas | 2026-12-03 | 2,13 | 3,30 | 1,17 | 2/1/0 | #74 | vuelta de spec = pregunta abierta de `bonoAplicado` con BASICO en patinete resuelta en la puerta 2 (opción a) + spec devuelta por code-reviewer (cifra errónea 150 → 200 en CA6); vuelta de tests = revisión v1 'spec incorrecta' y v2 OK; código sin vueltas; el total de E3 solo suma US-20 (US-19 no es medible) |
