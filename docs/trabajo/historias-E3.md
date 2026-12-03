@@ -111,15 +111,9 @@ Escenario: tope ya alcanzado (R3)
 
 CA3
 Escenario: cuenta el día de la devolución (R3)
-  Dado que u1 pagó 600 el 1-dic y devuelve el 2-dic a las 00:10 un préstamo iniciado el 1-dic a las 23:50 (bici, 46 min)
+  Dado que u1 pagó 600 el 1-dic y devuelve el 2-dic a las 00:10 un préstamo iniciado el 1-dic a las 23:24 (bici, 46 min)
   Cuando u1 devuelve el vehículo
   Entonces `importeCent` = 100
-
-CA4 (UI)
-Escenario: "Mi cuenta" muestra el total pagado hoy (R9)
-  Dado que u1 ha pagado 500 hoy
-  Cuando u1 abre "Mi cuenta"
-  Entonces ve el texto "Hoy has pagado 5,00 € de 6,00 € (tope diario)"
 
 ## [US-22] Aplicar el recargo por exceso de uso
 
@@ -267,3 +261,9 @@ Escenario: el historial muestra el importe del viaje
   Dado que u1 devolvió la bici B-014 de Ágora a ETSA el lunes 23-nov (fecha de devolución en Europe/Madrid), con `importeCent` = 100 y 46 minutos
   Cuando u1 abre "Mi cuenta"
   Entonces en la sección "HISTORIAL" ve una fila con el código del préstamo, "B-014", "Ágora → ETSA", la fecha de devolución con formato "lun 23/11" y "1,00 €"
+
+CA8 (UI)
+Escenario: "Mi cuenta" muestra el total pagado hoy (R9)
+  Dado que u1 ha pagado 500 hoy
+  Cuando u1 abre "Mi cuenta"
+  Entonces ve el texto "Hoy has pagado 5,00 € de 6,00 € (tope diario)"

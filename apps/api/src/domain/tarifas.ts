@@ -46,3 +46,22 @@ export function calcularImporte(tipo: TipoVehiculo, minutos: number, bono: TipoB
   }
   return calcularImporteBase(tipo, minutos);
 }
+
+// Tope diario de tarifas (R3): máximo que un titular paga por día natural, en céntimos.
+export const TOPE_DIARIO_CENT = 600;
+
+// Importe limitado a lo que falta hasta el tope diario (R3). Nunca negativo.
+export function aplicarTope(importeCent: number, pagadoHoyCent: number): number {
+  return Math.min(importeCent, Math.max(0, TOPE_DIARIO_CENT - pagadoHoyCent));
+}
+
+// Suma de importes (null = 0) de los préstamos cuyo `fin` cae el mismo día natural (Madrid) que `instante`.
+export function totalPagadoDia(
+  prestamos: { fin: Date; importeCent: number | null }[],
+  instante: Date,
+): number {
+  const dia = diaMadrid(instante);
+  return prestamos
+    .filter((p) => diaMadrid(p.fin) === dia)
+    .reduce((suma, p) => suma + (p.importeCent ?? 0), 0);
+}
