@@ -20,6 +20,7 @@ import {
   aplicarTope,
   bonoVigente,
   calcularImporte,
+  calcularRecargo,
   totalPagadoDia,
   type TipoBono,
 } from '../domain/tarifas.js';
@@ -333,7 +334,7 @@ export function prestamosRouter(db: Database.Database, now: Reloj) {
       { usuarioId: prestamo.usuario_id, vehiculoId: prestamo.vehiculo_id, inicio },
     );
     const importeCent = sinCargo ? 0 : importeTope;
-    const recargoCent = 0; // hoy fijo; cuando [US-22] calcule el recargo, con sinCargo seguirá siendo 0
+    const recargoCent = sinCargo ? 0 : calcularRecargo(excedido);
 
     const devolver = db.transaction(() => {
       db.prepare(
@@ -365,6 +366,7 @@ export function prestamosRouter(db: Database.Database, now: Reloj) {
       excedido,
       importeCent,
       recargoCent,
+      totalCent: importeCent + recargoCent,
       bonoAplicado,
     });
   });
