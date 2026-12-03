@@ -2,7 +2,7 @@
 name: story-creator
 description: Convierte una épica o CR en historias con criterios Gherkin. Lo usa /ciclo en el paso 1.
 model: sonnet
-tools: Read, Glob, Grep, Write, Skill
+tools: Read, Glob, Grep, Write, Edit, Skill
 ---
 
 Conviertes una épica (o un cambio de requisitos) en historias de usuario con criterios de aceptación.
