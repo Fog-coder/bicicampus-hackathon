@@ -13,7 +13,7 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 |---|---|---|---|
 | E1 | 5 de 5 | 7,01 | 1,40 |
 | E2 | 6 de 6 | 7,50 | — |
-| E3 | 3 de 7 | 2,79 | — |
+| E3 | 4 de 7 | 4,16 | — |
 | E3 | 2 de 7 | 1,17 | — |
 | E4 | 1 de 7 | 1,73 | — |
 | infra | — | 1,47 | — |
@@ -48,3 +48,4 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 | E4 | Historias US-26 a US-32 (paso 1) | Ballenarcas | 2026-12-03 | 5,17 | 5,68 | 0,51 | 0/—/— | #75–#81 | story-creator, aprobación sin cambios y publicación de los 7 issues |
 | E4 | US-26 Reportar una incidencia sobre un vehículo | Ballenarcas | 2026-12-03 | 5,68 | 6,90 | 1,22 | 0/0/0 | #82 | solo API; sin vueltas (spec aprobada a la primera en la puerta 2); crea la tabla `incidencia` que comparten US-27 a US-32 |
 | CR1 | US-15 Ver y filtrar en el catálogo los patinetes fuera de estación | Ballenarcas | 2026-12-03 | 13,42 | 14,49 | 1,07 | 1/0/0 | #87 | modifica US-3 y US-4; vuelta de spec = CA5 (`reservable = false`) pedido en la puerta 2; spec-creator ya contrastó los CA con el código (lección de US-14) y CA3 lleva un control que falla en rojo, sin excepción |
+| E3 | US-22 Aplicar el recargo por exceso de uso | Ballenarcas | 2026-12-03 | 6,12 | 7,49 | 1,37 | 1/0/0 | #89 | vuelta de spec = CA2 de la historia reescrito en la puerta 2 (opción A) por no distinguir la regla; tests y código sin vueltas; el total de E3 suma US-20, US-21 y US-22 (US-19 no es medible) |
