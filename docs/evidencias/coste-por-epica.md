@@ -14,9 +14,9 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 | E1 | 5 de 5 | 7,01 | 1,40 |
 | E2 | 6 de 6 | 7,50 | — |
 | E3 | 3 de 7 | 2,79 | — |
-| E4 | 2 de 7 | 3,37 | — |
+| E4 | 3 de 7 | 5,05 | — |
 | infra | — | 1,47 | — |
-| **Total** | | **22,14** | E1 e infra se midieron en otra máquina; E2 en esta (el contador de `budget.js report` se reinició varias veces; US-9 no es medible y no suma: E2 es cota inferior) |
+| **Total** | | **23,82** | E1 e infra se midieron en otra máquina; E2 en esta (el contador de `budget.js report` se reinició varias veces; US-9 no es medible y no suma: E2 es cota inferior) |
 
 ## Historias
 
@@ -48,3 +48,4 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 | E4 | US-26 Reportar una incidencia sobre un vehículo | Ballenarcas | 2026-12-03 | 5,68 | 6,90 | 1,22 | 0/0/0 | #82 | solo API; sin vueltas (spec aprobada a la primera en la puerta 2); crea la tabla `incidencia` que comparten US-27 a US-32 |
 | CR1 | US-15 Ver y filtrar en el catálogo los patinetes fuera de estación | Ballenarcas | 2026-12-03 | 13,42 | 14,49 | 1,07 | 1/0/0 | #87 | modifica US-3 y US-4; vuelta de spec = CA5 (`reservable = false`) pedido en la puerta 2; spec-creator ya contrastó los CA con el código (lección de US-14) y CA3 lleva un control que falla en rojo, sin excepción |
 | E4 | US-27 Poner el vehículo en avería por una incidencia grave | Ballenarcas | 2026-12-03 | 7,57 | 9,21 | 1,64 | 0/0/0 | #85 | solo API; sin vueltas (spec aprobada a la primera en la puerta 2); modifica `reporte-incidencias` y `devolucion-vehiculo` (R10) |
+| E4 | US-28 No cobrar el viaje si el titular reporta una avería grave | Ballenarcas | 2026-12-03 | 10,02 | 11,70 | 1,68 | 0/0/0 | #90 | solo API; sin vueltas (spec aprobada a la primera en la puerta 2); modifica `tarifa-prestamo` (R7); conflicto textual previsto con la rama `us-22-recargo-exceso` en `routes/prestamos.ts` |
