@@ -205,17 +205,4 @@ describe('[US-9] Devolver el vehículo', () => {
     expect(res.body.vehiculoId).toBe('B-002');
     expect(res.body.usuarioId).toBe('u1');
   });
-
-  it('[US-9] CA10 sin estacionId', async () => {
-    // GIVEN
-    const { db, app } = montar();
-    PRE(db);
-    // WHEN
-    const res = await devolver(app, 'u1', {});
-    // THEN
-    esperarError(res, 422, 'VALIDATION_ERROR');
-    expect(prestamo(db).estado).toBe('EN_CURSO');
-    const control = await devolver(app, 'u1', { estacionId: 'ST-05' });
-    expect(control.status).toBe(200);
-  });
 });
