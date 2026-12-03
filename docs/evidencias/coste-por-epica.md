@@ -14,12 +14,9 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 | E1 | 5 de 5 | 7,01 | 1,40 |
 | E2 | 6 de 6 | 7,50 | — |
 | E3 | 4 de 7 | 4,16 | — |
-| E3 | 2 de 7 | 1,17 | — |
-| E4 | 1 de 7 | 1,73 | — |
-| E3 | 3 de 7 | 2,79 | — |
-| E4 | 3 de 7 | 5,05 | — |
+| E4 | 4 de 7 | 7,06 | — |
 | infra | — | 1,47 | — |
-| **Total** | | **23,82** | E1 e infra se midieron en otra máquina; E2 en esta (el contador de `budget.js report` se reinició varias veces; US-9 no es medible y no suma: E2 es cota inferior) |
+| **Total** | | **27,20** | E1 e infra se midieron en otra máquina; E2 en esta (el contador de `budget.js report` se reinició varias veces; US-9 no es medible y no suma: E2 es cota inferior) |
 
 ## Historias
 
@@ -56,3 +53,4 @@ Lo rellena `/ciclo` al terminar cada historia (ver `.claude/commands/ciclo.md`, 
 | E4 | US-28 No cobrar el viaje si el titular reporta una avería grave | Ballenarcas | 2026-12-03 | 10,02 | 11,70 | 1,68 | 0/0/0 | #90 | solo API; sin vueltas (spec aprobada a la primera en la puerta 2); modifica `tarifa-prestamo` (R7); conflicto textual previsto con la rama `us-22-recargo-exceso` en `routes/prestamos.ts` |
 | CR1 | US-16 Cobrar el recargo de devolución libre | Ballenarcas | 2026-12-03 | 16,03 | 17,25 | 1,22 | 0/0/0 | #91 | aplazada en la puerta 1 y retomada a las 16:45; modifica `tarifa-prestamo`; preguntas abiertas (opción B, NULL) resueltas en la puerta 2; tras APPROVED hubo que corregir el formato del delta para archivar (no cuenta como vuelta) |
 | CR1 | **Total CR1** (US-12 a US-17, incluye historias y publicación) | Ballenarcas | 2026-12-03 | 8,48 | 17,25 | 8,77 | 4/1/1 | #67, #73, #84, #87, #88, #91 | vueltas de spec: US-12, US-13, US-14, US-15 (decisiones pedidas en la puerta 2); tests: US-12 (falso positivo); código: US-17 |
+| E4 | US-30 Cambiar el estado de una incidencia (API) | Ballenarcas | 2026-12-03 | 12,30 | 14,31 | 2,01 | 1/0/0 | #98 | solo API (CA1 a CA6); el CA7 (UI, botón "Tomar") queda aplazado a un change aparte hasta que US-29 (otra persona) esté en main y el issue #79 sigue abierto (la PR usa `Refs #79`); vuelta de spec = decisión de la persona en la puerta 2 sobre la dependencia con US-29 (opción A); tests y código sin vueltas |
